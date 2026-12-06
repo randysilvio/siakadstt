@@ -33,6 +33,14 @@
         </div>
     @endif
 
+    @if(!empty($batasRevisi))
+        <div class="alert bg-warning-subtle border border-warning shadow-sm mb-3 p-3 small">
+            <strong class="d-block text-dark mb-1 uppercase">Masa revisi KRS</strong>
+            Masa pengisian KRS sudah ditutup, tetapi KRS Anda ditolak sehingga masih bisa diperbaiki sampai
+            <strong>{{ $batasRevisi->translatedFormat('d F Y') }}, 23.59 WIT</strong>. Perbaiki sesuai catatan di bawah, lalu simpan agar divalidasi ulang.
+        </div>
+    @endif
+
     @if(!empty($mahasiswa->catatan_kaprodi))
         <div class="alert bg-white border border-dark shadow-sm mb-3 p-3 small uppercase">
             <strong class="d-block text-dark mb-1">CATATAN {{ strtoupper($istilahPembimbing) }} / KAPRODI:</strong>

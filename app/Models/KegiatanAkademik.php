@@ -45,6 +45,7 @@ class KegiatanAkademik extends Model
         'deskripsi',
         'tanggal_mulai',
         'tanggal_selesai',
+        'batas_validasi',
         'jenis',
         'tahun_akademik_id',
         'pmb_period_id',
@@ -60,6 +61,7 @@ class KegiatanAkademik extends Model
     protected $casts = [
         'tanggal_mulai' => 'date',
         'tanggal_selesai' => 'date',
+        'batas_validasi' => 'date',
         'pengingat_terkirim' => 'array',
     ];
 

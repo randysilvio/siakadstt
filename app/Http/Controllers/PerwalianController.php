@@ -54,13 +54,7 @@ class PerwalianController extends Controller
                     ->with('programStudi')
                     ->latest();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_lengkap', 'like', "%{$search}%")
-                  ->orWhere('nim', 'like', "%{$search}%");
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['nama_lengkap', 'nim']);
 
         if ($request->filled('program_studi_id')) {
             $query->where('program_studi_id', $request->input('program_studi_id'));
@@ -70,7 +64,7 @@ class PerwalianController extends Controller
             $query->where('tahun_masuk', $request->input('angkatan'));
         }
 
-        $mahasiswa_tersedia = $query->paginate(10)->withQueryString();
+        $mahasiswa_tersedia = $query->halaman(10);
         $program_studis = ProgramStudi::whereIn('id', $prodiKaprodiIds)->orderBy('nama_prodi')->get();
         $angkatans = Mahasiswa::whereNull('dosen_wali_id')
                         ->where('status_mahasiswa', 'Aktif')
@@ -226,6 +220,10 @@ class PerwalianController extends Controller
 
         if ($mahasiswa->krsDisetujuiPada($periodeAktif->id)) {
             return redirect()->back()->with('error', 'KRS sudah disetujui. Buka kembali persetujuan terlebih dahulu sebelum mengubah mata kuliah.');
+        }
+        // Mengubah KRS mahasiswa termasuk validasi: mengikuti masa validasi Periode KRS (Admin selalu bisa)
+        if (!$user->hasRole('admin') && ($tutup = \App\Services\KalenderPengendali::alasanDiluarPeriode('validasi_krs', $periodeAktif))) {
+            return redirect()->back()->with('error', $tutup);
         }
 
         $mahasiswa->mataKuliahs()->wherePivot('tahun_akademik_id', $periodeAktif->id)->detach($mk_id);

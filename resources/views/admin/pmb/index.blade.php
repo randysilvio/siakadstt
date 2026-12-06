@@ -35,55 +35,17 @@
     {{-- Filter Panel Flat --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.pmb.index') }}" method="GET" id="pmbFilterForm">
-                <div class="row g-3 align-items-end">
-                    
-                    <div class="col-12 mb-1 border-bottom pb-3">
-                        <span class="text-dark small fw-bold uppercase d-block mb-2">Klasifikasi Status Pendaftaran</span>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ route('admin.pmb.index', array_merge(request()->query(), ['status' => null])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ !request('status') ? 'btn-dark' : 'btn-outline-dark bg-white' }}">Semua Data</a>
-                            <a href="{{ route('admin.pmb.index', array_merge(request()->query(), ['status' => 'draft'])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ request('status') == 'draft' ? 'btn-dark' : 'btn-outline-dark bg-white' }}">Draft</a>
-                            <a href="{{ route('admin.pmb.index', array_merge(request()->query(), ['status' => 'menunggu_verifikasi'])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ request('status') == 'menunggu_verifikasi' ? 'btn-warning text-dark' : 'btn-outline-dark bg-white' }}">Menunggu Verifikasi</a>
-                            <a href="{{ route('admin.pmb.index', array_merge(request()->query(), ['status' => 'lulus'])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ request('status') == 'lulus' ? 'btn-success text-white' : 'btn-outline-dark bg-white' }}">Diterima Lulus</a>
-                            <a href="{{ route('admin.pmb.index', array_merge(request()->query(), ['status' => 'tidak_lulus'])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ request('status') == 'tidak_lulus' ? 'btn-danger text-white' : 'btn-outline-dark bg-white' }}">Ditolak</a>
-                            <input type="hidden" name="status" value="{{ request('status') }}">
-                        </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Gelombang</label>
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="pmb_period_id" onchange="document.getElementById('pmbFilterForm').submit()">
-                            <option value="">-- SEMUA PERIODE --</option>
-                            @foreach($periods as $per)
-                                <option value="{{ $per->id }}" {{ request('pmb_period_id') == $per->id ? 'selected' : '' }}>{{ $per->nama_gelombang }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Program Studi (Pilihan 1)</label>
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="pilihan_prodi_1_id" onchange="document.getElementById('pmbFilterForm').submit()">
-                            <option value="">-- SEMUA PRODI --</option>
-                            @foreach($prodis as $prd)
-                                <option value="{{ $prd->id }}" {{ request('pilihan_prodi_1_id') == $prd->id ? 'selected' : '' }}>{{ $prd->nama_prodi }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Pencarian Kandidat</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" name="search" class="form-control rounded-0 font-monospace uppercase" placeholder="NO. DAFTAR / NAMA..." value="{{ request('search') }}">
-                        </div>
-                    </div>
-
-                    <div class="col-md-2 d-flex gap-1">
-                        <button class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2 shadow-sm" type="submit">Cari</button>
-                        <a href="{{ route('admin.pmb.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
-                    </div>
-                </div>
-            </form>
+            <div class="d-flex flex-wrap gap-2 mb-3 pb-3 border-bottom" aria-label="Status pendaftaran">
+                <a href="{{ route('admin.pmb.index', array_merge(request()->except('page'), ['status' => null])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ !request('status') ? 'btn-dark' : 'btn-outline-dark bg-white' }}">Semua Data</a>
+                <a href="{{ route('admin.pmb.index', array_merge(request()->except('page'), ['status' => 'draft'])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ request('status') == 'draft' ? 'btn-dark' : 'btn-outline-dark bg-white' }}">Draft</a>
+                <a href="{{ route('admin.pmb.index', array_merge(request()->except('page'), ['status' => 'menunggu_verifikasi'])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ request('status') == 'menunggu_verifikasi' ? 'btn-warning text-dark' : 'btn-outline-dark bg-white' }}">Menunggu Verifikasi</a>
+                <a href="{{ route('admin.pmb.index', array_merge(request()->except('page'), ['status' => 'lulus'])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ request('status') == 'lulus' ? 'btn-success text-white' : 'btn-outline-dark bg-white' }}">Diterima Lulus</a>
+                <a href="{{ route('admin.pmb.index', array_merge(request()->except('page'), ['status' => 'tidak_lulus'])) }}" class="btn btn-sm rounded-0 uppercase fw-bold small {{ request('status') == 'tidak_lulus' ? 'btn-danger text-white' : 'btn-outline-dark bg-white' }}">Ditolak</a>
+            </div>
+            <x-filter placeholder="Cari no. pendaftaran, nama, email, sekolah asal, atau no. HP" :hasil="$pendaftars" :pertahankan="['status']" class="mb-0">
+                <x-filter.pilih name="pmb_period_id" label="Gelombang" :pilihan="$periods->pluck('nama_gelombang', 'id')" />
+                <x-filter.pilih name="pilihan_prodi_1_id" label="Prodi pilihan 1" :pilihan="$prodis->pluck('nama_prodi', 'id')" />
+            </x-filter>
         </div>
     </div>
 
@@ -163,7 +125,7 @@
             </div>
         </div>
         
-        @if($pendaftars->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($pendaftars))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $pendaftars->appends(request()->query())->links() }}

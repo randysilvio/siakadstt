@@ -22,6 +22,9 @@
         </div>
     @endif
 
+    <x-filter placeholder="Cari nama sesi, tahun, atau semester" :hasil="$sesi">
+        <x-filter.pilih name="status" label="Status" :pilihan="['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']" />
+    </x-filter>
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-5">
         <div class="card-header bg-dark text-white rounded-0 py-3 uppercase fw-bold small">
             Daftar Periode Evaluasi Terdaftar
@@ -84,7 +87,7 @@
                 </table>
             </div>
         </div>
-        @if($sesi->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($sesi))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $sesi->links() }}

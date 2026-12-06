@@ -60,56 +60,11 @@
 
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.mahasiswa.index') }}" method="GET" id="filterForm">
-                <div class="row g-3">
-                    <div class="col-md-3">
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" class="form-control rounded-0 font-monospace uppercase" placeholder="CARI NAMA / NIM..." name="search" value="{{ request('search') }}">
-                        </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="program_studi_id" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('program_studi_id') == '' ? 'selected' : '' }}>-- SEMUA PRODI --</option>
-                            @foreach($program_studis as $prodi)
-                                <option value="{{ $prodi->id }}" {{ request('program_studi_id') == $prodi->id ? 'selected' : '' }}>
-                                    {{ $prodi->nama_prodi }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-2">
-                        <select class="form-select rounded-0 font-monospace" name="angkatan" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('angkatan') == '' ? 'selected' : '' }}>-- ANGKATAN --</option>
-                            @foreach($angkatans as $thn)
-                                @if($thn) 
-                                    <option value="{{ $thn }}" {{ request('angkatan') == $thn ? 'selected' : '' }}>
-                                        {{ $thn }}
-                                    </option>
-                                @endif
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-2">
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="status" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('status') == '' ? 'selected' : '' }}>-- STATUS --</option>
-                            @foreach(['Aktif', 'Cuti', 'Lulus', 'Keluar', 'DO'] as $st)
-                                <option value="{{ $st }}" {{ request('status') == $st ? 'selected' : '' }}>
-                                    {{ $st }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-2">
-                        <a href="{{ route('admin.mahasiswa.index') }}" class="btn btn-outline-dark rounded-0 w-100 uppercase fw-bold small py-2">Reset Filter</a>
-                    </div>
-                </div>
-                <button type="submit" class="d-none"></button>
-            </form>
+            <x-filter placeholder="Cari nama, NIM, NIK, atau email" :hasil="$mahasiswas" class="mb-0">
+                <x-filter.pilih name="program_studi_id" label="Program studi" :pilihan="$program_studis->pluck('nama_prodi', 'id')" />
+                <x-filter.pilih name="angkatan" label="Angkatan" :pilihan="collect($angkatans)->filter()->values()" />
+                <x-filter.pilih name="status" label="Status" :pilihan="['Aktif', 'Cuti', 'Lulus', 'Keluar', 'DO']" />
+            </x-filter>
         </div>
     </div>
 

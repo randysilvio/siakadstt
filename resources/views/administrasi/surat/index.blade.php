@@ -79,33 +79,9 @@
     {{-- 3. VISUALISASI PENCARIAN (Gaya Header Laporan) --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 h-100 bg-white">
         <div class="card-body p-4">
-            <form action="{{ route('administrasi.surat-keputusan.index') }}" method="GET" class="row g-3 align-items-end">
-                <div class="col-md-5">
-                    <label class="uppercase fw-bold small text-muted mb-2">Pencarian Judul / Nomor</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white rounded-0 border-dark border-end-0"><i class="bi bi-search text-dark"></i></span>
-                        <input type="text" name="search" class="form-control rounded-0 border-dark border-start-0 font-monospace" placeholder="Cari Surat..." value="{{ request('search') }}">
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <label class="uppercase fw-bold small text-muted mb-2">Filter Kategori Dokumen</label>
-                    <select name="jenis_surat" class="form-select rounded-0 border-dark uppercase small fw-bold text-dark">
-                        <option value="">-- SEMUA KATEGORI SURAT --</option>
-                        <option value="Surat Keputusan (SK)" {{ request('jenis_surat') == 'Surat Keputusan (SK)' ? 'selected' : '' }}>Surat Keputusan (SK)</option>
-                        <option value="Surat Tugas" {{ request('jenis_surat') == 'Surat Tugas' ? 'selected' : '' }}>Surat Tugas</option>
-                        <option value="Surat Keterangan" {{ request('jenis_surat') == 'Surat Keterangan' ? 'selected' : '' }}>Surat Keterangan</option>
-                        <option value="Surat Undangan" {{ request('jenis_surat') == 'Surat Undangan' ? 'selected' : '' }}>Surat Undangan</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-dark rounded-0 fw-bold uppercase w-100 small py-2"><i class="bi bi-funnel-fill me-1"></i> Terapkan</button>
-                        @if(request()->has('search') || request()->has('jenis_surat'))
-                            <a href="{{ route('administrasi.surat-keputusan.index') }}" class="btn btn-outline-dark rounded-0 fw-bold uppercase small py-2" title="Reset Filter"><i class="bi bi-x-circle"></i></a>
-                        @endif
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari judul, nomor surat, atau nama dosen" :hasil="$suratKeputusans" class="mb-0">
+                <x-filter.pilih name="jenis_surat" label="Jenis surat" :pilihan="['Surat Keputusan (SK)', 'Surat Tugas', 'Surat Keterangan', 'Surat Undangan']" />
+            </x-filter>
         </div>
     </div>
 
@@ -235,7 +211,7 @@
                 </table>
             </div>
             
-            @if($suratKeputusans->hasPages())
+            @if(\App\Support\DaftarCerdas::perluNavigasi($suratKeputusans))
                 <div class="px-4 py-3 border-top bg-light">
                     {{ $suratKeputusans->links() }}
                 </div>

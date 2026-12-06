@@ -90,16 +90,7 @@
                     </a>
                 </div>
                 
-                <form action="{{ route('kaprodi.dashboard') }}" method="GET" class="d-flex gap-2">
-                    <input type="text" name="search" class="form-control form-control-sm border-dark uppercase small font-monospace" placeholder="Cari NIM / Nama..." value="{{ request()->input('search') }}">
-                    @if(request()->has('status'))
-                        <input type="hidden" name="status" value="{{ request()->input('status') }}">
-                    @endif
-                    @if(request()->filled('prodi'))
-                        <input type="hidden" name="prodi" value="{{ request()->input('prodi') }}">
-                    @endif
-                    <button type="submit" class="btn btn-sm btn-dark uppercase fw-bold small px-3">Cari</button>
-                </form>
+                <x-filter placeholder="Cari NIM, nama mahasiswa, atau dosen wali" :hasil="$mahasiswas" :pertahankan="['status', 'prodi']" class="mb-0 flex-grow-1" />
             </div>
         </div>
         <div class="card-body p-0">
@@ -143,7 +134,7 @@
                 </table>
             </div>
         </div>
-        @if(isset($mahasiswas) && method_exists($mahasiswas, 'hasPages') && $mahasiswas->hasPages())
+        @if(isset($mahasiswas) && \App\Support\DaftarCerdas::perluNavigasi($mahasiswas))
             <div class="card-footer bg-white border-top py-3">
                 <div class="d-flex justify-content-center">{{ $mahasiswas->links() }}</div>
             </div>

@@ -17,9 +17,7 @@ class EchoController extends Controller
     {
         $query = EchoCampaign::query()->latest();
 
-        if ($request->filled('search')) {
-            $query->where('judul', 'like', '%' . $request->input('search') . '%');
-        }
+        $query->cariCerdas($request->input('search'), ['judul', 'slug']);
         $sekarang = now();
         match ($request->input('status')) {
             'tayang' => $query->tayang(),
@@ -29,7 +27,7 @@ class EchoController extends Controller
             default => null,
         };
 
-        $campaigns = $query->paginate(12)->withQueryString();
+        $campaigns = $query->halaman(12);
 
         return view('admin.echo.index', compact('campaigns'));
     }

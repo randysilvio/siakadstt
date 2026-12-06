@@ -37,6 +37,26 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('pagination::siakad');
         Paginator::defaultSimpleView('pagination::siakad-sederhana');
 
+        // Daftar data seragam: pencarian cerdas multi-kata + paginasi dengan pilihan jumlah per halaman (App\Support\DaftarCerdas)
+        \Illuminate\Database\Eloquent\Builder::macro('cariCerdas', function (?string $kata, array $kolom) {
+            /** @var \Illuminate\Database\Eloquent\Builder $this */
+            return \App\Support\DaftarCerdas::terapkanCari($this, $kata, $kolom);
+        });
+        \Illuminate\Database\Eloquent\Builder::macro('halaman', function (int $bawaan = 15, string $namaHalaman = 'page') {
+            /** @var \Illuminate\Database\Eloquent\Builder $this */
+            return \App\Support\DaftarCerdas::halaman($this, $bawaan, $namaHalaman);
+        });
+
+        // Pengingat pengguna (baris tipis di bawah menu) disegarkan begitu status KRS / pembayaran mahasiswa berubah
+        $segarkanPengingat = function ($model) {
+            $userId = optional(\App\Models\Mahasiswa::find($model->mahasiswa_id))->user_id ?? $model->user_id ?? null;
+            if ($userId) {
+                \App\Services\PengingatPengguna::lupakan((int) $userId);
+            }
+        };
+        \App\Models\KrsPersetujuan::saved($segarkanPengingat);
+        \App\Models\Pembayaran::saved($segarkanPengingat);
+
         // Tanggal pada dokumen & notifikasi selalu berbahasa Indonesia (translatedFormat / isoFormat)
         Carbon::setLocale(config('app.locale', 'id'));
 

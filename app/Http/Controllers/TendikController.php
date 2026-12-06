@@ -19,16 +19,9 @@ class TendikController extends Controller
     {
         $query = Tendik::with('user.roles')->latest();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_lengkap', 'like', "%{$search}%")
-                  ->orWhere('nip_yayasan', 'like', "%{$search}%")
-                  ->orWhere('unit_kerja', 'like', "%{$search}%");
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['nama_lengkap', 'nip_yayasan', 'unit_kerja', 'user.email']);
 
-        $tendiks = $query->paginate(10)->withQueryString();
+        $tendiks = $query->halaman(10);
         return view('tendik.index', compact('tendiks'));
     }
 

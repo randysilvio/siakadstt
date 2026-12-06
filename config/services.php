@@ -52,6 +52,12 @@ return [
         ],
     ],
 
+    // --- ANTHROPIC (Claude): membaca poster kalender akademik saat impor. Kosong = fitur baca poster nonaktif. ---
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    ],
+
     // --- KONFIGURASI BARU: GEMINI AI ---
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY'),

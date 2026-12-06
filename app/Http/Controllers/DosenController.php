@@ -26,22 +26,13 @@ class DosenController extends Controller
     {
         $query = Dosen::with('user')->latest();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_lengkap', 'like', "%{$search}%")
-                  ->orWhere('nidn', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($userQuery) use ($search) {
-                      $userQuery->where('email', 'like', "%{$search}%");
-                  });
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['nama_lengkap', 'nidn', 'user.email']);
 
         if ($request->filled('jabatan')) {
             $query->where('jabatan_akademik', $request->input('jabatan'));
         }
 
-        $dosens = $query->paginate(10)->withQueryString();
+        $dosens = $query->halaman(10);
 
         $jabatans = Dosen::select('jabatan_akademik')
                         ->whereNotNull('jabatan_akademik')

@@ -53,8 +53,11 @@ class PerpustakaanController extends Controller
     {
         $peminjamans = Peminjaman::with(['user.mahasiswa', 'user.dosen', 'koleksi', 'eksemplar'])
             ->where('status', 'Dipinjam')
+            ->cariCerdas(request('search'), ['user.name', 'user.mahasiswa.nim', 'koleksi.judul', 'eksemplar.kode_barcode'])
+            ->when(request('status_tempo') === 'terlambat', fn ($q) => $q->whereDate('jatuh_tempo', '<', today()))
+            ->when(request('status_tempo') === 'tepat', fn ($q) => $q->whereDate('jatuh_tempo', '>=', today()))
             ->orderBy('jatuh_tempo', 'asc')
-            ->paginate(15);
+            ->halaman(15);
             
         return view('perpustakaan.peminjaman.index', compact('peminjamans'));
     }
@@ -183,8 +186,9 @@ class PerpustakaanController extends Controller
     {
         $peminjamans = Peminjaman::with(['user.mahasiswa', 'koleksi', 'eksemplar'])
             ->whereIn('status', ['Kembali', 'Dikembalikan'])
+            ->cariCerdas(request('search'), ['user.name', 'user.mahasiswa.nim', 'koleksi.judul', 'eksemplar.kode_barcode'])
             ->orderBy('tanggal_kembali', 'desc')
-            ->paginate(15);
+            ->halaman(15);
             
         return view('perpustakaan.peminjaman.history', compact('peminjamans'));
     }

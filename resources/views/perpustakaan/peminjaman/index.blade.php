@@ -23,6 +23,9 @@
         </div>
     @endif
 
+    <x-filter placeholder="Cari nama peminjam, NIM, judul buku, atau barcode" :hasil="$peminjamans">
+        <x-filter.pilih name="status_tempo" label="Jatuh tempo" :pilihan="['terlambat' => 'Terlambat', 'tepat' => 'Belum jatuh tempo']" />
+    </x-filter>
     <div class="card border-0 shadow-sm rounded-0 mb-5">
         <div class="card-header bg-dark text-white rounded-0 py-3 d-flex justify-content-between align-items-center">
             <span class="uppercase fw-bold small">Daftar Rekapitulasi Sirkulasi Aktif</span>
@@ -116,7 +119,7 @@
                 </table>
             </div>
         </div>
-        @if($peminjamans->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($peminjamans))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $peminjamans->links() }}

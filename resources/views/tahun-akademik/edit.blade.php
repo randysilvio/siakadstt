@@ -40,23 +40,20 @@
                     </div>
                 </div>
 
-                <h6 class="uppercase fw-bold small text-dark mb-3 border-bottom pb-2 mt-4">Jadwal Pengisian KRS</h6>
+                <h6 class="uppercase fw-bold small text-dark mb-3 border-bottom pb-2 mt-4">Jadwal KRS: Pengisian, Validasi &amp; Revisi</h6>
                 <div class="row g-3 mb-4">
-                    @if($kendaliKrs)
-                    <div class="col-12"><div class="alert alert-secondary border-0 border-start border-dark border-4 rounded-0 small mb-0 py-2"><i class="bi bi-calendar-check me-1"></i> Tanggal diatur dari <a href="{{ route('admin.kalender.edit', $kendaliKrs) }}" class="fw-bold text-dark">Kalender Akademik: {{ $kendaliKrs->judul_kegiatan }}</a>. Ubah tanggal di sana. <x-info-aturan kunci="kalender_pengendali" /></div></div>
-                    @endif
-                    <div class="col-md-6">
-                        <label for="tanggal_mulai_krs" class="form-label small fw-bold uppercase text-dark">Tanggal Mulai KRS</label>
-                        {{-- [PERBAIKAN]: Memastikan format Y-m-d agar terbaca oleh input HTML5 Date --}}
-                        <input type="date" class="form-control rounded-0 font-monospace @error('tanggal_mulai_krs') is-invalid @enderror" id="tanggal_mulai_krs" name="tanggal_mulai_krs" @if($kendaliKrs) readonly title="Diatur dari Kalender Akademik" @endif value="{{ old('tanggal_mulai_krs', $tahunAkademik->tanggal_mulai_krs ? \Carbon\Carbon::parse($tahunAkademik->tanggal_mulai_krs)->format('Y-m-d') : '') }}">
-                        @error('tanggal_mulai_krs')<div class="invalid-feedback font-monospace small">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-6">
-                        <label for="tanggal_selesai_krs" class="form-label small fw-bold uppercase text-dark">Tanggal Selesai KRS</label>
-                        {{-- [PERBAIKAN]: Memastikan format Y-m-d agar terbaca oleh input HTML5 Date --}}
-                        <input type="date" class="form-control rounded-0 font-monospace @error('tanggal_selesai_krs') is-invalid @enderror" id="tanggal_selesai_krs" name="tanggal_selesai_krs" @if($kendaliKrs) readonly title="Diatur dari Kalender Akademik" @endif value="{{ old('tanggal_selesai_krs', $tahunAkademik->tanggal_selesai_krs ? \Carbon\Carbon::parse($tahunAkademik->tanggal_selesai_krs)->format('Y-m-d') : '') }}">
-                        @error('tanggal_selesai_krs')<div class="invalid-feedback font-monospace small">{{ $message }}</div>@enderror
-                    </div>
+                    <div class="col-12"><div class="alert alert-secondary border-0 border-start border-dark border-4 rounded-0 small mb-0 py-2"><i class="bi bi-calendar-check me-1"></i>
+                        @if($kendaliKrs)
+                            Tanggal ini sama dengan agenda <a href="{{ route('admin.kalender.edit', $kendaliKrs) }}" class="fw-bold text-dark">Kalender Akademik: {{ $kendaliKrs->judul_kegiatan }}</a>. Mengubahnya di sini atau di kalender hasilnya sama.
+                        @else
+                            Saat disimpan, tanggal ini otomatis tercatat sebagai agenda <strong>Periode KRS</strong> di Kalender Akademik. Dosen Wali / Kaprodi memvalidasi sejak KRS dibuka sampai batas validasi.
+                        @endif
+                        <x-info-aturan kunci="kalender_pengendali" /></div></div>
+                    @include('tahun-akademik._tanggal_krs', [
+                        'mulai' => $tahunAkademik->tanggal_mulai_krs ? \Carbon\Carbon::parse($tahunAkademik->tanggal_mulai_krs)->format('Y-m-d') : '',
+                        'selesai' => $tahunAkademik->tanggal_selesai_krs ? \Carbon\Carbon::parse($tahunAkademik->tanggal_selesai_krs)->format('Y-m-d') : '',
+                        'batas' => $kendaliKrs?->batas_validasi?->format('Y-m-d') ?? '',
+                    ])
                 </div>
 
                 <div class="d-flex justify-content-end pt-4 mt-4 border-top">

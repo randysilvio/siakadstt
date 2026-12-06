@@ -31,10 +31,10 @@ class EvaluasiHasilController extends Controller
                     DB::raw('AVG(evaluasi_jawaban.jawaban_skala) as nilai_rata_rata')
                 )
                 ->whereNotNull('jawaban_skala')
+                ->cariCerdas($request->input('search'), ['dosens.nama_lengkap', 'dosens.nidn'])
                 ->groupBy('evaluasi_jawaban.dosen_id', 'dosens.nama_lengkap', 'dosens.nidn')
                 ->orderBy('nilai_rata_rata', 'desc')
-                ->paginate(10)
-                ->withQueryString();
+                ->halaman(10);
         }
 
         return view('admin.evaluasi.hasil.index', compact('sesiList', 'sesiTerpilih', 'hasilEvaluasi'));

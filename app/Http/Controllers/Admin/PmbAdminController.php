@@ -29,7 +29,7 @@ class PmbAdminController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $pendaftars = $this->pmb->queryPendaftar($user, $request->only(self::FILTER))->paginate(15)->withQueryString();
+        $pendaftars = $this->pmb->queryPendaftar($user, $request->only(self::FILTER))->halaman(15);
 
         $tahun = $this->pmb->tahunDiizinkan($user);
         $periods = PmbPeriod::when($tahun !== null, fn ($q) => $q->whereIn('tahun_pmb', $tahun))->orderBy('id', 'desc')->get();

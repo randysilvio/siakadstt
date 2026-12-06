@@ -47,24 +47,9 @@
     {{-- FILTER DINAMIS FORMAL --}}
     <div class="card border-0 shadow-sm mb-4 rounded-0">
         <div class="card-body p-3 bg-light">
-            <form action="{{ route('admin.dosen.index') }}" method="GET" class="row g-2 align-items-end">
-                <div class="col-md-5">
-                    <label class="form-label text-muted small fw-bold mb-1 uppercase">Pencarian Identitas (Nama/NIDN)</label>
-                    <input type="text" name="search" class="form-control rounded-0 border-secondary-subtle" value="{{ request('search') }}" placeholder="Masukkan kata kunci pencarian...">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label text-muted small fw-bold mb-1 uppercase">Filter Jabatan Akademik</label>
-                    <select name="jabatan" class="form-select rounded-0 border-secondary-subtle">
-                        <option value="">-- Semua Jabatan --</option>
-                        @foreach($jabatans as $jb)
-                            <option value="{{ $jb }}" {{ request('jabatan') == $jb ? 'selected' : '' }}>{{ strtoupper($jb) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-3 d-grid">
-                    <button type="submit" class="btn btn-dark rounded-0 fw-bold">TERAPKAN PENYARINGAN</button>
-                </div>
-            </form>
+            <x-filter placeholder="Cari nama, NIDN, atau email dosen" :hasil="$dosens" class="mb-0">
+                <x-filter.pilih name="jabatan" label="Jabatan akademik" :pilihan="collect($jabatans)->filter()->values()" />
+            </x-filter>
         </div>
     </div>
 
@@ -121,7 +106,7 @@
                 </table>
             </div>
         </div>
-        @if($dosens->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($dosens))
             <div class="card-footer bg-white border-top py-3">
                 {{ $dosens->appends(request()->query())->links() }}
             </div>

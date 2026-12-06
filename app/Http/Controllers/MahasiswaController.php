@@ -25,15 +25,7 @@ class MahasiswaController extends Controller
     {
         $query = Mahasiswa::with(['programStudi', 'user.roles'])->latest();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_lengkap', 'like', "%{$search}%")
-                  ->orWhere('nim', 'like', "%{$search}%")
-                  ->orWhere('nik', 'like', "%{$search}%") 
-                  ->orWhereHas('user', fn($userQuery) => $userQuery->where('email', 'like', "%{$search}%"));
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['nama_lengkap', 'nim', 'nik', 'user.email']);
 
         if ($request->filled('program_studi_id')) {
             $query->where('program_studi_id', $request->input('program_studi_id'));
@@ -47,7 +39,7 @@ class MahasiswaController extends Controller
             $query->where('status_mahasiswa', $request->input('status'));
         }
 
-        $mahasiswas = $query->paginate(10)->withQueryString();
+        $mahasiswas = $query->halaman(10);
         $program_studis = ProgramStudi::orderBy('nama_prodi')->get();
         $angkatans = Mahasiswa::select('tahun_masuk')->distinct()->orderBy('tahun_masuk', 'desc')->pluck('tahun_masuk');
 

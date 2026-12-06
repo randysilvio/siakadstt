@@ -32,32 +32,9 @@
     {{-- Filter Panel Flat --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.user.index') }}" method="GET" id="filterForm">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-5">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Pencarian Akun</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" name="search" class="form-control rounded-0 font-monospace uppercase" placeholder="CARI NAMA ATAU EMAIL..." value="{{ request('search') }}">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Otoritas Peran (Role)</label>
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="role_id" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('role_id') == '' ? 'selected' : '' }}>-- SEMUA HAK AKSES --</option>
-                            @foreach($roles as $role)
-                                <option value="{{ $role->id }}" {{ request('role_id') == $role->id ? 'selected' : '' }}>
-                                    {{ strtoupper($role->display_name) }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2 shadow-sm">Filter</button>
-                        <a href="{{ route('admin.user.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2 uppercase fw-bold small">Reset</a>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari nama, email, NIM, atau NIDN" :hasil="$users" class="mb-0">
+                <x-filter.pilih name="role_id" label="Peran" :pilihan="$roles->pluck('display_name', 'id')" />
+            </x-filter>
         </div>
     </div>
 
@@ -134,7 +111,7 @@
                 </table>
             </div>
         </div>
-        @if($users->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($users))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $users->appends(request()->query())->links() }}

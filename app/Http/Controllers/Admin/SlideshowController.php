@@ -17,9 +17,7 @@ class SlideshowController extends Controller
         $query = Slideshow::orderBy('urutan', 'asc');
 
         // 1. Filter Pencarian Judul
-        if ($request->filled('search')) {
-            $query->where('judul', 'like', '%' . $request->input('search') . '%');
-        }
+        $query->cariCerdas($request->input('search'), ['judul']);
 
         // 2. Filter Status Aktif
         if ($request->filled('status')) {
@@ -30,7 +28,7 @@ class SlideshowController extends Controller
             }
         }
 
-        $slides = $query->paginate(10)->withQueryString();
+        $slides = $query->halaman(10);
         
         return view('admin.slideshow.index', compact('slides'));
     }

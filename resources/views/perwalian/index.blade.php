@@ -135,48 +135,10 @@
     {{-- Filter Bar Flat --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('perwalian.index') }}" method="GET" id="filterForm">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold uppercase text-dark">Pencarian Mahasiswa</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" name="search" class="form-control rounded-0 font-monospace uppercase" placeholder="KETIK NAMA / NIM..." value="{{ request('search') }}">
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold uppercase text-dark">Program Studi</label>
-                        <select name="program_studi_id" class="form-select rounded-0 uppercase small fw-bold text-dark" onchange="submitFilter()">
-                            <option value="">-- SEMUA PRODI --</option>
-                            @foreach($program_studis as $prodi)
-                                <option value="{{ $prodi->id }}" {{ request('program_studi_id') == $prodi->id ? 'selected' : '' }}>
-                                    {{ $prodi->nama_prodi }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold uppercase text-dark">Angkatan</label>
-                        <select name="angkatan" class="form-select rounded-0 font-monospace text-dark fw-bold" onchange="submitFilter()">
-                            <option value="">-- SEMUA ANGKATAN --</option>
-                            @foreach($angkatans as $thn)
-                                <option value="{{ $thn }}" {{ request('angkatan') == $thn ? 'selected' : '' }}>
-                                    {{ $thn }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-2 d-flex gap-1">
-                        <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2">Cari</button>
-                        <a href="{{ route('perwalian.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2" title="Reset Filter">
-                            <i class="bi bi-arrow-counterclockwise"></i>
-                        </a>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari nama atau NIM mahasiswa" :hasil="$mahasiswa_tersedia" class="mb-0">
+                <x-filter.pilih name="program_studi_id" label="Program studi" :pilihan="$program_studis->pluck('nama_prodi', 'id')" />
+                <x-filter.pilih name="angkatan" label="Angkatan" :pilihan="collect($angkatans)->filter()->values()" />
+            </x-filter>
         </div>
     </div>
 
@@ -239,7 +201,7 @@
                     </table>
                 </div>
             </div>
-            @if(method_exists($mahasiswa_tersedia, 'hasPages') && $mahasiswa_tersedia->hasPages())
+            @if(\App\Support\DaftarCerdas::perluNavigasi($mahasiswa_tersedia))
                 <div class="card-footer bg-white border-top py-3 rounded-0">
                     <div class="d-flex justify-content-center">
                         {{ $mahasiswa_tersedia->appends(request()->query())->links() }}

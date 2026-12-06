@@ -622,6 +622,9 @@
 
     <main class="container mt-3 mt-md-4 mb-5">
         @include('partials._flash_cadangan')
+        @auth
+            @include('partials._pengingat_pengguna')
+        @endauth
         @yield('content')
     </main>
 
@@ -871,6 +874,8 @@
             }
         });
     </script>
+
+    @include('partials._daftar_cerdas')
 
     @stack('scripts')
 

@@ -11,6 +11,9 @@
             <a href="{{ route('kalender.halaman') }}" class="btn btn-outline-dark rounded-0 px-3 fw-bold uppercase small">
                 Lihat Kalender
             </a>
+            <a href="{{ route('admin.kalender.impor.form') }}" class="btn btn-outline-dark rounded-0 px-3 fw-bold uppercase small">
+                Impor
+            </a>
             <a href="{{ route('admin.kalender.create') }}" class="btn btn-primary rounded-0 px-3 fw-bold uppercase small">
                 Tambah Agenda
             </a>
@@ -22,10 +25,15 @@
             {{ session('success') }}
         </div>
     @endif
+    @if (session('warning'))
+        <div class="alert alert-warning border border-warning py-2 px-3 rounded-0 mb-4 small shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ session('warning') }}
+        </div>
+    @endif
 
     {{-- Statistik & Pencarian --}}
     <div class="row g-4 mb-4">
-        <div class="col-md-8">
+        <div class="col-12">
             <div class="card border-0 shadow-sm rounded-0 bg-dark text-white">
                 <div class="card-body p-4 d-flex align-items-center">
                     <div>
@@ -35,20 +43,13 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm rounded-0 h-100 border">
-                <div class="card-body p-4 bg-light">
-                    <form action="{{ route('admin.kalender.index') }}" method="GET">
-                        <label class="form-label text-muted small fw-bold uppercase mb-2">Penyaringan Judul</label>
-                        <div class="input-group">
-                            <input type="text" name="search" class="form-control rounded-0 border-secondary-subtle" placeholder="Cari kegiatan..." value="{{ request('search') }}">
-                            <button class="btn btn-dark rounded-0 px-3 uppercase fw-bold small" type="submit">Cari</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
     </div>
+
+    <x-filter placeholder="Cari judul atau keterangan agenda" :hasil="$kegiatans">
+        <x-filter.pilih name="jenis" label="Jenis" :pilihan="\App\Services\KalenderPengendali::JENIS" />
+        <x-filter.pilih name="waktu" label="Waktu" :pilihan="['berjalan' => 'Sedang berjalan', 'akan_datang' => 'Akan datang', 'selesai' => 'Sudah selesai']" />
+        <x-filter.pilih name="tahun_akademik_id" label="Semester" :pilihan="$tahunAkademiks->mapWithKeys(fn ($t) => [$t->id => $t->tahun . ' ' . $t->semester])" />
+    </x-filter>
 
     <div class="card border-0 shadow-sm rounded-0 overflow-hidden">
         <div class="card-body p-0">
@@ -73,7 +74,11 @@
                                         @php $st = \App\Services\KalenderPengendali::status($kegiatan); @endphp
                                         <div class="mt-1 d-flex flex-wrap gap-1">
                                             <span class="badge rounded-0 bg-dark font-monospace" style="font-size: 9px;"><i class="bi bi-gear-fill me-1"></i>{{ strtoupper(\App\Services\KalenderPengendali::JENIS[$kegiatan->jenis] ?? $kegiatan->jenis) }}</span>
-                                            <span class="badge rounded-0 font-monospace {{ $st === 'berlangsung' ? 'bg-success' : ($st === 'akan_datang' ? 'bg-warning text-dark' : 'bg-secondary') }}" style="font-size: 9px;">{{ ['berlangsung' => 'BERLANGSUNG', 'akan_datang' => 'AKAN DATANG', 'selesai' => 'SELESAI'][$st] }}</span>
+                                            @if(\App\Services\KalenderPengendali::masaValidasiBerjalan($kegiatan))
+                                                <span class="badge rounded-0 font-monospace bg-info text-dark" style="font-size: 9px;">MASA VALIDASI &amp; REVISI</span>
+                                            @else
+                                                <span class="badge rounded-0 font-monospace {{ $st === 'berlangsung' ? 'bg-success' : ($st === 'akan_datang' ? 'bg-warning text-dark' : 'bg-secondary') }}" style="font-size: 9px;">{{ ['berlangsung' => 'BERLANGSUNG', 'akan_datang' => 'AKAN DATANG', 'selesai' => 'SELESAI'][$st] }}</span>
+                                            @endif
                                             @if($kegiatan->tahunAkademik)<span class="badge rounded-0 bg-light text-dark border font-monospace" style="font-size: 9px;">{{ $kegiatan->tahunAkademik->nama_semester }}</span>@endif
                                             @if($kegiatan->pmbPeriod)<span class="badge rounded-0 bg-light text-dark border font-monospace" style="font-size: 9px;">{{ $kegiatan->pmbPeriod->nama_gelombang }}</span>@endif
                                         </div>
@@ -87,6 +92,9 @@
                                             - {{ $kegiatan->tanggal_selesai->translatedFormat('d/m/Y') }}
                                         @endif
                                     </div>
+                                    @if($kegiatan->jenis === 'krs')
+                                        <div class="text-muted" style="font-size: 11px;">Validasi &amp; revisi s.d. {{ \App\Services\KalenderPengendali::batasValidasi($kegiatan)->translatedFormat('d/m/Y') }}</div>
+                                    @endif
                                 </td>
                                 <td>
                                     @foreach($kegiatan->roles as $role)
@@ -110,7 +118,7 @@
                 </table>
             </div>
         </div>
-        @if($kegiatans->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($kegiatans))
             <div class="card-footer bg-white border-top py-3">
                 {{ $kegiatans->links() }}
             </div>

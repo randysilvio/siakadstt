@@ -59,45 +59,10 @@
     {{-- Smart Filter Bar Flat --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.mata-kuliah.index') }}" method="GET" id="filterForm">
-                <div class="row g-3">
-                    {{-- Pencarian Teks --}}
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" name="search" class="form-control rounded-0 font-monospace uppercase" placeholder="CARI KODE ATAU NAMA MK..." value="{{ request('search') }}">
-                        </div>
-                    </div>
-
-                    {{-- Filter Kurikulum --}}
-                    <div class="col-md-3">
-                        <select name="kurikulum_id" class="form-select rounded-0 uppercase small fw-bold" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('kurikulum_id') == '' ? 'selected' : '' }}>-- SEMUA KURIKULUM --</option>
-                            @foreach ($kurikulums as $kurikulum)
-                                <option value="{{ $kurikulum->id }}" {{ request('kurikulum_id') == $kurikulum->id ? 'selected' : '' }}>
-                                    {{ $kurikulum->nama_kurikulum }} ({{ $kurikulum->tahun }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    {{-- Filter Semester --}}
-                    <div class="col-md-3">
-                        <select name="semester" class="form-select rounded-0 font-monospace" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('semester') == '' ? 'selected' : '' }}>-- SEMUA SEMESTER --</option>
-                            @for ($i = 1; $i <= 8; $i++)
-                                <option value="{{ $i }}" {{ request('semester') == $i ? 'selected' : '' }}>SEMESTER {{ $i }}</option>
-                            @endfor
-                        </select>
-                    </div>
-
-                    {{-- Tombol Reset --}}
-                    <div class="col-md-2">
-                        <a href="{{ route('admin.mata-kuliah.index') }}" class="btn btn-outline-dark rounded-0 w-100 uppercase fw-bold small py-2">Reset Filter</a>
-                    </div>
-                </div>
-                <button type="submit" class="d-none"></button>
-            </form>
+            <x-filter placeholder="Cari kode, nama mata kuliah, atau dosen pengampu" :hasil="$mata_kuliahs" class="mb-0">
+                <x-filter.pilih name="kurikulum_id" label="Kurikulum" :pilihan="$kurikulums->mapWithKeys(fn ($k) => [$k->id => $k->nama_kurikulum . ' (' . $k->tahun . ')'])" />
+                <x-filter.pilih name="semester" label="Semester" :pilihan="collect(range(1, 8))->mapWithKeys(fn ($i) => [$i => 'Semester ' . $i])" />
+            </x-filter>
         </div>
     </div>
 
@@ -174,7 +139,7 @@
             </div>
         </div>
         
-        @if($mata_kuliahs->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($mata_kuliahs))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $mata_kuliahs->links() }}

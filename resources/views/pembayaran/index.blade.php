@@ -37,40 +37,10 @@
     {{-- FILTER BAR FLAT --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('pembayaran.index') }}" method="GET">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold uppercase text-dark mb-1">Pencarian Nama / NIM</label>
-                        <input type="text" name="q" class="form-control rounded-0 font-monospace uppercase" placeholder="KETIK NAMA / NIM..." value="{{ request('q') }}">
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label small fw-bold uppercase text-dark mb-1">Tipe Pembayar</label>
-                        <select name="tipe_user" class="form-select rounded-0 uppercase small fw-bold">
-                            <option value="">-- SEMUA --</option>
-                            <option value="mahasiswa" {{ request('tipe_user') == 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
-                            <option value="camaba" {{ request('tipe_user') == 'camaba' ? 'selected' : '' }}>Camaba (PMB)</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold uppercase text-dark mb-1">Status Pembayaran</label>
-                        <select name="status" class="form-select rounded-0 uppercase small fw-bold">
-                            <option value="">-- SEMUA STATUS --</option>
-                            <option value="menunggu_konfirmasi" {{ request('status') == 'menunggu_konfirmasi' ? 'selected' : '' }}>Menunggu Konfirmasi Bukti</option>
-                            <option value="belum_lunas" {{ request('status') == 'belum_lunas' ? 'selected' : '' }}>Belum Lunas</option>
-                            <option value="dispensasi" {{ request('status') == 'dispensasi' ? 'selected' : '' }}>Dispensasi / Cicilan KRS</option>
-                            <option value="lunas" {{ request('status') == 'lunas' ? 'selected' : '' }}>Lunas</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label small fw-bold uppercase text-dark mb-1">Semester / Ket.</label>
-                        <input type="text" name="semester" class="form-control rounded-0 font-monospace uppercase" placeholder="2025/2026..." value="{{ request('semester') }}">
-                    </div>
-                    <div class="col-md-2 d-flex gap-1">
-                        <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2">Filter</button>
-                        <a href="{{ route('pembayaran.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
-                    </div>
-                </div>
-            </form>
+            <x-filter nama="q" placeholder="Cari nama, NIM, jenis pembayaran, atau semester" :hasil="$pembayarans" class="mb-0">
+                <x-filter.pilih name="tipe_user" label="Pembayar" :pilihan="['mahasiswa' => 'Mahasiswa', 'camaba' => 'Camaba (PMB)']" />
+                <x-filter.pilih name="status" label="Status" :pilihan="['menunggu_konfirmasi' => 'Menunggu konfirmasi bukti', 'belum_lunas' => 'Belum lunas', 'dispensasi' => 'Dispensasi / cicilan', 'lunas' => 'Lunas']" />
+            </x-filter>
         </div>
     </div>
 
@@ -194,7 +164,7 @@
                 </table>
             </div>
         </div>
-        @if($pembayarans->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($pembayarans))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">{{ $pembayarans->links() }}</div>
             </div>

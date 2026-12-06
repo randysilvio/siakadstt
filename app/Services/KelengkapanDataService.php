@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\FeederExportController;
 use App\Models\Dosen;
 use App\Models\EvaluasiSesi;
 use App\Models\Jadwal;
+use App\Models\KegiatanAkademik;
 use App\Models\KrsPersetujuan;
 use App\Models\Mahasiswa;
 use App\Models\MataKuliah;
@@ -116,7 +117,27 @@ class KelengkapanDataService
         }
         if ($aktif && (!$aktif->tanggal_mulai_krs || !$aktif->tanggal_selesai_krs) && !KalenderPengendali::acara('krs', $aktif->id)) {
             $this->tambah('krs_tanpa_tanggal', 'penting', 'BAAK / Akademik', 'Periode KRS semester aktif belum dijadwalkan', 1,
-                'Tetapkan "Periode pengisian KRS" di Kalender Akademik agar KRS terbuka dan tertutup otomatis.', ['rute' => 'admin.kalender.create']);
+                'Tetapkan "Periode KRS" di Kalender Akademik agar KRS terbuka dan tertutup otomatis.', ['rute' => 'admin.kalender.create']);
+        }
+
+        // KRS hanya terbuka untuk Tahun Akademik aktif: Periode KRS semester lain yang segera/sedang dibuka butuh aktivasi semester
+        $hari = now()->startOfDay();
+        KegiatanAkademik::with('tahunAkademik')->where('jenis', 'krs')
+            ->whereDate('tanggal_mulai', '<=', $hari->copy()->addDays(14)->toDateString())
+            ->whereDate('tanggal_selesai', '>=', $hari->toDateString())
+            ->get()
+            ->filter(fn ($k) => $k->tahunAkademik && !$k->tahunAkademik->is_active)
+            ->each(function ($k) use ($hari) {
+                $mulai = Carbon::parse($k->tanggal_mulai)->startOfDay();
+                $sudahBuka = $mulai->lte($hari);
+                $this->tambah('krs_ta_nonaktif_' . $k->id, $sudahBuka ? 'kritis' : 'penting', 'BAAK / Akademik',
+                    'Periode KRS ' . $k->tahunAkademik->nama_semester . ($sudahBuka ? ' sudah dibuka' : ' segera dibuka') . ', tetapi semesternya belum diaktifkan', 1,
+                    'KRS dibuka ' . $mulai->translatedFormat('d M Y') . '. Sistem hanya membuka KRS untuk Tahun Akademik yang aktif, jadi mahasiswa belum bisa mengisi sampai semester ini diaktifkan.',
+                    ['rute' => 'admin.tahun-akademik.index']);
+            });
+
+        if ($aktif && ($urutan = KalenderPengendali::peringatanUrutan($aktif->id))) {
+            $this->tambah('edom_sebelum_nilai', 'penting', 'Penjaminan Mutu', 'Periode EDOM berakhir sebelum input nilai ditutup', 1, $urutan, ['rute' => 'admin.kalender.index']);
         }
 
         $tanpaKurikulum = ProgramStudi::whereDoesntHave('kurikulums', fn ($q) => $q->where('is_active', true))->get();

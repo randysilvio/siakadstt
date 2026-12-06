@@ -102,7 +102,8 @@ class TracerStudyController extends Controller
             $query->whereHas('mahasiswa', fn($q) => $q->where('program_studi_id', $prodiId));
         }
 
-        $tracers = $query->paginate(15)->withQueryString();
+        $query->cariCerdas($request->input('search'), ['mahasiswa.nama_lengkap', 'mahasiswa.nim', 'nama_instansi_gereja', 'jabatan_pekerjaan']);
+        $tracers = $query->halaman(15);
         $allTracers = (clone $query)->get();
 
         $totalResponden = $allTracers->count();

@@ -20,6 +20,7 @@
         </div>
     @endif
 
+    <x-filter placeholder="Cari judul, pengarang, ISBN, atau lokasi rak" :hasil="$koleksis" />
     <div class="card border-0 shadow-sm rounded-0 mb-5">
         <div class="card-header bg-white border-bottom border-dark border-2 rounded-0 py-3 uppercase fw-bold small d-flex justify-content-between align-items-center">
             <span class="text-dark">Daftar Rekapitulasi Katalog Buku</span>
@@ -106,7 +107,7 @@
             </div>
         </div>
         
-        @if($koleksis->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($koleksis))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $koleksis->links() }}

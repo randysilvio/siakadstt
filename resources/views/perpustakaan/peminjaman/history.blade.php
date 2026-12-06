@@ -16,6 +16,7 @@
     </div>
 
     {{-- TABEL RIWAYAT ENTERPRISE --}}
+    <x-filter placeholder="Cari nama peminjam, NIM, judul buku, atau barcode" :hasil="$peminjamans" />
     <div class="card border-0 shadow-sm rounded-0 mb-5 border-top border-dark border-4">
         <div class="card-header bg-dark text-white rounded-0 py-3 uppercase fw-bold small">
             Daftar Arsip Peminjaman Selesai
@@ -85,7 +86,7 @@
         </div>
         
         {{-- Paginasi Flat --}}
-        @if($peminjamans->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($peminjamans))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $peminjamans->links() }}

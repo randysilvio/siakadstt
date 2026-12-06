@@ -27,13 +27,7 @@ class PembayaranService
             $query->whereNull('mahasiswa_id');
         }
 
-        if (!empty($filter['q'])) {
-            $q = $filter['q'];
-            $query->where(function ($sub) use ($q) {
-                $sub->whereHas('mahasiswa', fn ($m) => $m->where('nama_lengkap', 'like', "%{$q}%")->orWhere('nim', 'like', "%{$q}%"))
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$q}%"));
-            });
-        }
+        $query->cariCerdas($filter['q'] ?? null, ['mahasiswa.nama_lengkap', 'mahasiswa.nim', 'user.name', 'jenis_pembayaran', 'semester']);
 
         if (!empty($filter['status'])) {
             $filter['status'] === 'belum_lunas'

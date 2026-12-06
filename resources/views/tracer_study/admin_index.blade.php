@@ -51,32 +51,10 @@
 
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.tracer.index') }}" method="GET">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-5">
-                        <label class="form-label small fw-bold uppercase text-dark mb-1">Program Studi</label>
-                        <select name="program_studi_id" class="form-select rounded-0 uppercase small fw-bold">
-                            <option value="">-- SEMUA PROGRAM STUDI --</option>
-                            @foreach($prodis as $prodi)
-                                <option value="{{ $prodi->id }}" {{ request('program_studi_id') == $prodi->id ? 'selected' : '' }}>{{ $prodi->nama_prodi }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold uppercase text-dark mb-1">Tahun Lulus</label>
-                        <select name="tahun_lulus" class="form-select rounded-0 font-monospace fw-bold">
-                            <option value="">-- SEMUA TAHUN --</option>
-                            @foreach($tahunLulusList as $thn)
-                                <option value="{{ $thn }}" {{ request('tahun_lulus') == $thn ? 'selected' : '' }}>{{ $thn }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2">Filter</button>
-                        <a href="{{ route('admin.tracer.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2 uppercase fw-bold small">Reset</a>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari nama, NIM, instansi/gereja, atau jabatan" :hasil="$tracers" class="mb-0">
+                <x-filter.pilih name="program_studi_id" label="Program studi" :pilihan="$prodis->pluck('nama_prodi', 'id')" />
+                <x-filter.pilih name="tahun_lulus" label="Tahun lulus" :pilihan="collect($tahunLulusList)->filter()->values()" />
+            </x-filter>
         </div>
     </div>
 
@@ -124,7 +102,7 @@
                 </table>
             </div>
         </div>
-        @if($tracers->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($tracers))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">{{ $tracers->links() }}</div>
             </div>

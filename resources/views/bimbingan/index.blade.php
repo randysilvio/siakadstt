@@ -32,35 +32,10 @@
     @if(!Auth::user()->hasRole('mahasiswa'))
         <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
             <div class="card-body p-4">
-                <form action="{{ route('bimbingan.index') }}" method="GET">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-5">
-                            <label class="form-label small fw-bold uppercase text-dark mb-1">Cari Mahasiswa / Judul</label>
-                            <input type="text" name="search" class="form-control rounded-0 font-monospace uppercase" value="{{ request('search') }}">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-bold uppercase text-dark mb-1">Jenis</label>
-                            <select name="jenis" class="form-select rounded-0 uppercase small fw-bold">
-                                <option value="">-- SEMUA --</option>
-                                <option value="Skripsi / Tugas Akhir" {{ request('jenis') == 'Skripsi / Tugas Akhir' ? 'selected' : '' }}>Skripsi / Tugas Akhir</option>
-                                <option value="PPL / Vikariat" {{ request('jenis') == 'PPL / Vikariat' ? 'selected' : '' }}>PPL / Vikariat</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label small fw-bold uppercase text-dark mb-1">Status</label>
-                            <select name="status" class="form-select rounded-0 uppercase small fw-bold">
-                                <option value="">-- SEMUA --</option>
-                                @foreach(['Diajukan', 'Disetujui / Aktif Bimbingan', 'Siap Sidang', 'Selesai / Lulus', 'Revisi Judul'] as $st)
-                                    <option value="{{ $st }}" {{ request('status') == $st ? 'selected' : '' }}>{{ $st }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-2 d-flex gap-1">
-                            <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2">Filter</button>
-                            <a href="{{ route('bimbingan.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2">Reset</a>
-                        </div>
-                    </div>
-                </form>
+                <x-filter placeholder="Cari judul, nama, atau NIM mahasiswa" :hasil="$bimbingans" class="mb-0">
+                    <x-filter.pilih name="jenis" label="Jenis" :pilihan="['Skripsi / Tugas Akhir', 'PPL / Vikariat']" />
+                    <x-filter.pilih name="status" label="Status" :pilihan="['Diajukan', 'Disetujui / Aktif Bimbingan', 'Siap Sidang', 'Selesai / Lulus', 'Revisi Judul']" />
+                </x-filter>
             </div>
         </div>
     @endif
@@ -123,7 +98,7 @@
                 </table>
             </div>
         </div>
-        @if(method_exists($bimbingans, 'hasPages') && $bimbingans->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($bimbingans))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">{{ $bimbingans->links() }}</div>
             </div>

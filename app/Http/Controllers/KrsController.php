@@ -17,6 +17,8 @@ class KrsController extends Controller
 {
     protected AcademicRuleService $academicService;
 
+    private const PESAN_REVISI_KOSONG = 'Masa pengisian KRS sudah ditutup. Selama masa revisi, KRS tidak boleh dikosongkan: ganti mata kuliah sesuai catatan Dosen Wali / Kaprodi, lalu simpan.';
+
     public function __construct(AcademicRuleService $academicService)
     {
         $this->academicService = $academicService;
@@ -176,6 +178,10 @@ class KrsController extends Controller
             'mk_lulus_ids'      => $mk_lulus_ids,
             'periodeAktif'      => $periodeAktif,
             'isLocked'          => $isLocked,
+            // Masa revisi: pengisian sudah ditutup, tetapi KRS yang ditolak masih bisa diperbaiki sampai batas validasi
+            'batasRevisi'       => request()->attributes->get('krs_revisi')
+                ? (\App\Services\KalenderPengendali::masaValidasi($periodeAktif)['batas'] ?? null)
+                : null,
         ]);
     }
 
@@ -206,6 +212,9 @@ class KrsController extends Controller
         ]);
 
         $mataKuliahIds = array_values(array_unique(array_map('intval', $request->input('mata_kuliahs', []))));
+        if ($request->attributes->get('krs_revisi') && empty($mataKuliahIds)) {
+            throw ValidationException::withMessages(['mata_kuliahs' => self::PESAN_REVISI_KOSONG]);
+        }
         $ruleErrors = $this->simpanKrs($mahasiswa, $periodeAktif, $mataKuliahIds, $request->input('nama_kelas', []));
 
         if (!empty($ruleErrors)) {
@@ -215,7 +224,7 @@ class KrsController extends Controller
         return redirect()->route('krs.index')->with('success', 'Kartu Rencana Studi (KRS) berhasil disimpan.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $mahasiswa = Auth::user()->mahasiswa;
         if (!$mahasiswa || $mahasiswa->status_mahasiswa !== 'Aktif') {
@@ -230,6 +239,12 @@ class KrsController extends Controller
         $krsSemesterIni = $mahasiswa->mataKuliahs()->wherePivot('tahun_akademik_id', $periodeAktif->id)->exists();
         if ($mahasiswa->krsDisetujuiPada($periodeAktif->id) && $krsSemesterIni) {
             return redirect()->back()->with('error', 'KRS sudah divalidasi dan dikunci.');
+        }
+
+        // Saat masa revisi (pengisian sudah ditutup), KRS tidak boleh kosong: mahasiswa tidak bisa mengisinya kembali
+        if ($request->attributes->get('krs_revisi')
+            && $mahasiswa->mataKuliahs()->wherePivot('tahun_akademik_id', $periodeAktif->id)->count() <= 1) {
+            return redirect()->back()->with('error', self::PESAN_REVISI_KOSONG);
         }
 
         $mahasiswa->mataKuliahs()->wherePivot('tahun_akademik_id', $periodeAktif->id)->detach($id);
@@ -372,6 +387,9 @@ class KrsController extends Controller
         ]);
 
         $mataKuliahIds = array_values(array_unique(array_map('intval', $request->input('mata_kuliahs', []))));
+        if ($request->attributes->get('krs_revisi') && empty($mataKuliahIds)) {
+            return response()->json(['status' => 'error', 'message' => self::PESAN_REVISI_KOSONG, 'errors' => ['mata_kuliahs' => [self::PESAN_REVISI_KOSONG]]], 422);
+        }
         $ruleErrors = $this->simpanKrs($mahasiswa, $periodeAktif, $mataKuliahIds, $request->input('nama_kelas', []));
 
         if (!empty($ruleErrors)) {

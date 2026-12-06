@@ -68,20 +68,26 @@ class KalenderAdminController extends Controller
         return response()->json([
             'message' => 'Agenda ditambahkan.' . (KalenderPengendali::pengendali($k) ? ' Pengaturan sistem terkait sudah diperbarui otomatis.' : ''),
             'data' => $this->bentuk($k),
+            'peringatan' => $this->peringatan($k),
         ], 201);
     }
 
     public function update(Request $request, KegiatanAkademik $kegiatan): JsonResponse
     {
         $k = KalenderPengendali::simpan($request->validate(KalenderPengendali::ATURAN), $kegiatan);
-        return response()->json(['message' => 'Agenda diperbarui.', 'data' => $this->bentuk($k)]);
+        return response()->json(['message' => 'Agenda diperbarui.', 'data' => $this->bentuk($k), 'peringatan' => $this->peringatan($k)]);
+    }
+
+    private function peringatan(KegiatanAkademik $k): ?string
+    {
+        return in_array($k->jenis, ['edom', 'input_nilai'], true) ? KalenderPengendali::peringatanUrutan($k->tahun_akademik_id) : null;
     }
 
     public function destroy(KegiatanAkademik $kegiatan): JsonResponse
     {
         $pengendali = KalenderPengendali::pengendali($kegiatan);
         KalenderPengendali::hapus($kegiatan);
-        return response()->json(['message' => 'Agenda dihapus.' . ($pengendali ? ' Tanggal terakhir tetap tersimpan dan kini bisa diubah manual di web.' : '')]);
+        return response()->json(['message' => 'Agenda dihapus.' . ($pengendali ? ' Tanggal terakhir tetap tersimpan di pengaturan terkait.' : '')]);
     }
 
     /** Saklar darurat KRS (menang atas kalender). */
@@ -103,6 +109,10 @@ class KalenderAdminController extends Controller
             'deskripsi' => $k->deskripsi,
             'tanggal_mulai' => Carbon::parse($k->tanggal_mulai)->toDateString(),
             'tanggal_selesai' => Carbon::parse($k->tanggal_selesai)->toDateString(),
+            // Periode KRS: batas validasi & revisi (null pada isian = otomatis TENGGANG_VALIDASI hari setelah pengisian ditutup)
+            'batas_validasi' => $k->batas_validasi?->toDateString(),
+            'batas_validasi_efektif' => $k->jenis === 'krs' ? KalenderPengendali::batasValidasi($k)->toDateString() : null,
+            'masa_validasi_berjalan' => KalenderPengendali::masaValidasiBerjalan($k),
             'jenis' => $k->jenis ?? 'informasi',
             'jenis_label' => KalenderPengendali::JENIS[$k->jenis ?? 'informasi'] ?? $k->jenis,
             'pengendali' => KalenderPengendali::pengendali($k),
@@ -131,6 +141,19 @@ class KalenderAdminController extends Controller
                 'selesai' => $k ? Carbon::parse($k->tanggal_selesai)->toDateString() : null,
                 'acara' => $k ? $this->bentuk($k->load(['roles:id,name,display_name', 'tahunAkademik', 'pmbPeriod'])) : null,
             ];
+            // Masa validasi kini bagian dari Periode KRS; tetap dilaporkan tersendiri agar ringkasan aplikasi tidak berubah bentuk
+            if ($j === 'krs') {
+                $m = KalenderPengendali::masaValidasi($ta);
+                $hari = now()->startOfDay();
+                $jenis[] = [
+                    'jenis' => 'validasi_krs', 'label' => 'Masa validasi & revisi KRS (bagian dari Periode KRS)',
+                    'id' => $k?->id,
+                    'status' => !$m ? 'tidak_dijadwalkan' : ($hari->lt($m['mulai']) ? 'akan_datang' : ($hari->gt($m['batas']) ? 'selesai' : 'berlangsung')),
+                    'mulai' => $m ? $m['mulai']->toDateString() : null,
+                    'selesai' => $m ? $m['batas']->toDateString() : null,
+                    'acara' => $k ? $this->bentuk($k) : null,
+                ];
+            }
         }
         return [
             'tahun_akademik' => $ta?->nama_semester,

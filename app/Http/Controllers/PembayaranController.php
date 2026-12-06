@@ -28,8 +28,7 @@ class PembayaranController extends Controller
         $pembayarans = $this->keuangan->query($request->only(PembayaranService::FILTER))
             ->orderByRaw("CASE WHEN status = 'menunggu_konfirmasi' THEN 0 ELSE 1 END")
             ->orderBy('created_at', 'desc')
-            ->paginate(20)
-            ->withQueryString();
+            ->halaman(20);
 
         return view('pembayaran.index', compact('pembayarans'));
     }

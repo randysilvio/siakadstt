@@ -32,43 +32,10 @@
     {{-- Smart Filter Bar Flat --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.pengumuman.index') }}" method="GET" id="filterForm">
-                <div class="row g-3">
-                    {{-- Pencarian Teks --}}
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" class="form-control rounded-0 font-monospace uppercase" placeholder="CARI JUDUL ATAU KONTEN..." name="search" value="{{ request('search') }}">
-                        </div>
-                    </div>
-
-                    {{-- Filter Kategori --}}
-                    <div class="col-md-3">
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="kategori" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('kategori') == '' ? 'selected' : '' }}>-- SEMUA KATEGORI --</option>
-                            <option value="berita" {{ request('kategori') == 'berita' ? 'selected' : '' }}>Berita</option>
-                            <option value="pengumuman" {{ request('kategori') == 'pengumuman' ? 'selected' : '' }}>Pengumuman</option>
-                        </select>
-                    </div>
-
-                    {{-- Filter Target Role --}}
-                    <div class="col-md-3">
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="target_role" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('target_role') == '' ? 'selected' : '' }}>-- SEMUA TARGET --</option>
-                            <option value="semua" {{ request('target_role') == 'semua' ? 'selected' : '' }}>Semua Pengguna</option>
-                            <option value="dosen" {{ request('target_role') == 'dosen' ? 'selected' : '' }}>Dosen</option>
-                            <option value="mahasiswa" {{ request('target_role') == 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
-                            <option value="tendik" {{ request('target_role') == 'tendik' ? 'selected' : '' }}>Tenaga Kependidikan</option>
-                        </select>
-                    </div>
-
-                    {{-- Tombol Reset --}}
-                    <div class="col-md-2">
-                        <a href="{{ route('admin.pengumuman.index') }}" class="btn btn-outline-dark rounded-0 w-100 uppercase fw-bold small py-2">Reset Filter</a>
-                    </div>
-                </div>
-                <button type="submit" class="d-none"></button>
-            </form>
+            <x-filter placeholder="Cari judul atau isi pengumuman" :hasil="$pengumumans" class="mb-0">
+                <x-filter.pilih name="kategori" label="Kategori" :pilihan="['berita' => 'Berita', 'pengumuman' => 'Pengumuman']" />
+                <x-filter.pilih name="target_role" label="Target" :pilihan="['semua' => 'Semua pengguna', 'dosen' => 'Dosen', 'mahasiswa' => 'Mahasiswa', 'tendik' => 'Tenaga kependidikan']" />
+            </x-filter>
         </div>
     </div>
 
@@ -144,7 +111,7 @@
         </div>
         
         {{-- Paginasi Flat --}}
-        @if($pengumumans->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($pengumumans))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $pengumumans->appends(request()->query())->links() }}

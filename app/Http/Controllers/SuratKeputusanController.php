@@ -21,19 +21,13 @@ class SuratKeputusanController extends Controller
     {
         $query = SuratKeputusan::with('dosens')->latest();
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('judul', 'like', "%{$search}%")
-                  ->orWhere('nomor_surat', 'like', "%{$search}%");
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['judul', 'nomor_surat', 'dosens.nama_lengkap']);
 
         if ($request->filled('jenis_surat')) {
             $query->where('jenis_surat', $request->jenis_surat);
         }
 
-        $suratKeputusans = $query->paginate(20)->withQueryString();
+        $suratKeputusans = $query->halaman(20);
 
         $metrics = [
             'total'    => SuratKeputusan::count(),

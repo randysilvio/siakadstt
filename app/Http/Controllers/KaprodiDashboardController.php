@@ -85,15 +85,9 @@ class KaprodiDashboardController extends Controller
             }
         });
 
-        $query->when($request->filled('search'), function ($q) use ($request) {
-            $search = $request->search;
-            $q->where(function ($subQuery) use ($search) {
-                $subQuery->where('nama_lengkap', 'like', "%{$search}%")
-                         ->orWhere('nim', 'like', "%{$search}%");
-            });
-        });
+        $query->cariCerdas($request->input('search'), ['nama_lengkap', 'nim', 'dosenWali.nama_lengkap']);
 
-        $mahasiswas = $query->orderBy('nim', 'asc')->paginate(10)->withQueryString();
+        $mahasiswas = $query->orderBy('nim', 'asc')->halaman(10);
 
         $rekapHalaman = $this->rekapNilai->rekapBanyak($mahasiswas->pluck('id'));
         foreach ($mahasiswas as $mhs) {

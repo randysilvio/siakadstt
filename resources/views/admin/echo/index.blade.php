@@ -61,31 +61,9 @@
 
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-3">
-            <form action="{{ route('admin.echo.index') }}" method="GET" id="filterEcho">
-                <div class="row g-2 align-items-end">
-                    <div class="col-md-6">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Cari Campaign</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search"></i></span>
-                            <input type="text" class="form-control rounded-0" placeholder="Judul campaign..." name="search" value="{{ request('search') }}">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Status</label>
-                        <select class="form-select rounded-0 small fw-bold" name="status" onchange="this.form.submit()">
-                            <option value="">Semua status</option>
-                            <option value="tayang" @selected(request('status') === 'tayang')>Sedang tayang</option>
-                            <option value="terjadwal" @selected(request('status') === 'terjadwal')>Terjadwal</option>
-                            <option value="berakhir" @selected(request('status') === 'berakhir')>Berakhir</option>
-                            <option value="nonaktif" @selected(request('status') === 'nonaktif')>Nonaktif</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2 d-flex gap-1">
-                        <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small">Cari</button>
-                        <a href="{{ route('admin.echo.index') }}" class="btn btn-outline-dark rounded-0 px-3" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari judul atau slug campaign" :hasil="$campaigns" class="mb-0">
+                <x-filter.pilih name="status" label="Status" :pilihan="['tayang' => 'Sedang tayang', 'terjadwal' => 'Terjadwal', 'berakhir' => 'Berakhir', 'nonaktif' => 'Nonaktif']" />
+            </x-filter>
         </div>
     </div>
 
@@ -149,7 +127,7 @@
                 </div>
             @endforeach
         </div>
-        @if($campaigns->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($campaigns))
             <div class="d-flex justify-content-center mb-5">{{ $campaigns->links() }}</div>
         @endif
     @endif

@@ -46,22 +46,25 @@ test('periode KRS dari kalender mengisi Tahun Akademik, tanggal selesai ikut dih
     Pengaturan::set('status_krs', 'tutup');
     $this->actingAs($d['mUser'], 'sanctum')->postJson('/api/krs/submit', ['mata_kuliahs' => [$d['mk']->id], 'nama_kelas' => [$d['mk']->id => 'B']])->assertForbidden();
 
-    // Tanggal di form Tahun Akademik terkunci: kiriman manual diabaikan
+    // Satu data, dua pintu: tanggal di form Tahun Akademik memperbarui acara Periode KRS yang sama (tidak membuat kembar)
     $this->actingAs($d['admin'])->put(route('admin.tahun-akademik.update', $d['ta']), [
-        'tahun' => $d['ta']->tahun, 'semester' => $d['ta']->semester, 'tanggal_mulai_krs' => '2020-01-01', 'tanggal_selesai_krs' => '2020-01-02',
+        'tahun' => $d['ta']->tahun, 'semester' => $d['ta']->semester, 'tanggal_mulai_krs' => now()->subDays(10)->toDateString(), 'tanggal_selesai_krs' => now()->addDay()->toDateString(),
     ])->assertRedirect();
-    expect($d['ta']->fresh()->tanggal_selesai_krs)->toStartWith(now()->toDateString());
+    expect($d['ta']->fresh()->tanggal_selesai_krs)->toStartWith(now()->addDay()->toDateString())
+        ->and(KegiatanAkademik::where('jenis', 'krs')->count())->toBe(1)
+        ->and($k->fresh()->tanggal_selesai->toDateString())->toBe(now()->addDay()->toDateString());
 
-    // Satu periode KRS per Tahun Akademik
+    // Satu periode KRS per Tahun Akademik; jenis lama "validasi_krs" tidak lagi diterima (sudah menyatu dengan Periode KRS)
     acaraKalender($this, $d, ['jenis' => 'krs', 'tahun_akademik_id' => $d['ta']->id])->assertSessionHasErrors('jenis');
-    acaraKalender($this, $d, ['jenis' => 'validasi_krs'])->assertSessionHasErrors('jenis'); // wajib pilih Tahun Akademik
+    acaraKalender($this, $d, ['jenis' => 'input_nilai'])->assertSessionHasErrors('jenis'); // wajib pilih Tahun Akademik
+    acaraKalender($this, $d, ['jenis' => 'validasi_krs', 'tahun_akademik_id' => $d['ta']->id])->assertSessionHasErrors('jenis');
 });
 
-test('periode validasi KRS membatasi Dosen Wali tetapi tidak Admin', function () {
+test('masa validasi Periode KRS membatasi Dosen Wali tetapi tidak Admin', function () {
     $d = $this->seedAkademik();
     $d['mhs']->mataKuliahs()->attach($d['mk']->id, ['tahun_akademik_id' => $d['ta']->id, 'nama_kelas' => 'A']);
     $d['mhs']->setStatusKrs($d['ta']->id, 'Menunggu Persetujuan');
-    acaraKalender($this, $d, ['jenis' => 'validasi_krs', 'tahun_akademik_id' => $d['ta']->id,
+    acaraKalender($this, $d, ['jenis' => 'krs', 'tahun_akademik_id' => $d['ta']->id,
         'tanggal_mulai' => now()->addDays(2)->toDateString(), 'tanggal_selesai' => now()->addDays(9)->toDateString()]);
 
     $r = $this->actingAs($d['dUser'], 'sanctum')->postJson("/api/krs/validasi/{$d['mhs']->id}", ['status' => 'Setujui'])->assertStatus(422);

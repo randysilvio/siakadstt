@@ -22,17 +22,12 @@ class AbsensiController extends Controller
 
         $query = AbsensiPegawai::with('user')->latest();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->whereHas('user', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['user.name', 'user.email', 'status_kehadiran', 'keterangan']);
 
         $query->whereMonth('tanggal_absensi', $bulan)
               ->whereYear('tanggal_absensi', $tahun);
 
-        $laporan = $query->paginate(20)->withQueryString();
+        $laporan = $query->halaman(20);
 
         return view('admin.absensi.laporan', compact('laporan'));
     }

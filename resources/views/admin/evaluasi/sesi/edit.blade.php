@@ -48,19 +48,23 @@
                 </div>
 
                 <div class="row mb-4 g-4">
-                    @if($kendaliEdom)
-                    <div class="col-12"><div class="alert alert-secondary border-0 border-start border-dark border-4 rounded-0 small mb-0 py-2"><i class="bi bi-calendar-check me-1"></i> Tanggal diatur dari <a href="{{ route('admin.kalender.edit', $kendaliEdom) }}" class="fw-bold text-dark">Kalender Akademik: {{ $kendaliEdom->judul_kegiatan }}</a>. Ubah tanggal di sana. <x-info-aturan kunci="kalender_pengendali" /></div></div>
-                    @endif
+                    <div class="col-12"><div class="alert alert-secondary border-0 border-start border-dark border-4 rounded-0 small mb-0 py-2"><i class="bi bi-calendar-check me-1"></i>
+                        @if($kendaliEdom)
+                            Tanggal ini sama dengan agenda <a href="{{ route('admin.kalender.edit', $kendaliEdom) }}" class="fw-bold text-dark">Kalender Akademik: {{ $kendaliEdom->judul_kegiatan }}</a>. Mengubahnya di sini atau di kalender hasilnya sama.
+                        @else
+                            Bila sesi ini aktif, rentang tanggalnya otomatis tercatat sebagai Periode EDOM di Kalender Akademik.
+                        @endif
+                        <x-info-aturan kunci="kalender_pengendali" /></div></div>
                     <div class="col-md-6">
                         <label for="tanggal_mulai" class="form-label text-dark small fw-bold uppercase">Tanggal Mulai <span class="text-danger">*</span></label>
-                        <input type="date" class="form-control rounded-0 font-monospace @error('tanggal_mulai') is-invalid @enderror" id="tanggal_mulai" name="tanggal_mulai" @if($kendaliEdom) readonly title="Diatur dari Kalender Akademik" @endif value="{{ old('tanggal_mulai', \Carbon\Carbon::parse($sesi->tanggal_mulai)->format('Y-m-d')) }}" required>
+                        <input type="date" class="form-control rounded-0 font-monospace @error('tanggal_mulai') is-invalid @enderror" id="tanggal_mulai" name="tanggal_mulai" value="{{ old('tanggal_mulai', \Carbon\Carbon::parse($sesi->tanggal_mulai)->format('Y-m-d')) }}" required>
                         @error('tanggal_mulai')
                             <div class="invalid-feedback font-monospace small">{{ $message }}</div>
                         @enderror
                     </div>
                     <div class="col-md-6">
                         <label for="tanggal_selesai" class="form-label text-dark small fw-bold uppercase">Tanggal Selesai <span class="text-danger">*</span></label>
-                        <input type="date" class="form-control rounded-0 font-monospace @error('tanggal_selesai') is-invalid @enderror" id="tanggal_selesai" name="tanggal_selesai" @if($kendaliEdom) readonly title="Diatur dari Kalender Akademik" @endif value="{{ old('tanggal_selesai', \Carbon\Carbon::parse($sesi->tanggal_selesai)->format('Y-m-d')) }}" required>
+                        <input type="date" class="form-control rounded-0 font-monospace @error('tanggal_selesai') is-invalid @enderror" id="tanggal_selesai" name="tanggal_selesai" value="{{ old('tanggal_selesai', \Carbon\Carbon::parse($sesi->tanggal_selesai)->format('Y-m-d')) }}" required>
                         @error('tanggal_selesai')
                             <div class="invalid-feedback font-monospace small">{{ $message }}</div>
                         @enderror
@@ -69,10 +73,13 @@
 
                 <div class="mb-4 bg-light p-3 border rounded-0">
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" {{ old('is_active', $sesi->is_active) ? 'checked' : '' }}>
+                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" {{ $kendaliEdom || old('is_active', $sesi->is_active) ? 'checked' : '' }} @disabled($kendaliEdom)>
                         <label class="form-check-label text-dark fw-bold uppercase small ms-2" for="is_active">
                             Status Publikasi (Aktif)
                         </label>
+                        @if($kendaliEdom)
+                            <div class="small text-muted mt-1">Sesi yang tercatat di kalender aktif sesuai rentang tanggalnya. Untuk menonaktifkan, hapus agenda Periode EDOM-nya di kalender.</div>
+                        @endif
                     </div>
                 </div>
 

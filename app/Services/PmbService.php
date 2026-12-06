@@ -46,13 +46,7 @@ class PmbService
             $query->tahunPmb($tahun);
         }
 
-        if (!empty($filter['search'])) {
-            $search = $filter['search'];
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"))
-                  ->orWhere('no_pendaftaran', 'like', "%{$search}%");
-            });
-        }
+        $query->cariCerdas($filter['search'] ?? null, ['user.name', 'user.email', 'no_pendaftaran', 'sekolah_asal', 'no_hp']);
         if (!empty($filter['status'])) {
             $query->where('status_pendaftaran', $filter['status']);
         }

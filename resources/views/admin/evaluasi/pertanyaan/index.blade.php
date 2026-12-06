@@ -22,6 +22,9 @@
         </div>
     @endif
 
+    <x-filter placeholder="Cari bunyi pertanyaan" :hasil="$pertanyaan">
+        <x-filter.pilih name="tipe" label="Tipe jawaban" :pilihan="['skala_1_5' => 'Skala (angka)', 'teks' => 'Uraian (teks)']" />
+    </x-filter>
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-5">
         <div class="card-header bg-dark text-white rounded-0 py-3 uppercase fw-bold small">
             Daftar Butir Instrumen Evaluasi
@@ -83,7 +86,7 @@
                 </table>
             </div>
         </div>
-        @if($pertanyaan->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($pertanyaan))
         <div class="card-footer bg-white border-top py-3 rounded-0">
             <div class="d-flex justify-content-center">
                 {{ $pertanyaan->links() }}

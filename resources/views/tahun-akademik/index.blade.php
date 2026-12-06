@@ -28,6 +28,7 @@
     @endif
 
     {{-- Tabel Utama Standar Enterprise --}}
+    <x-filter placeholder="Cari tahun (mis. 2026) atau semester" :hasil="$tahun_akademiks" />
     <div class="card border-0 shadow-sm rounded-0 mb-5">
         <div class="card-header bg-dark text-white rounded-0 py-3 uppercase fw-bold small">
             Daftar Rekapitulasi Tahun Akademik
@@ -116,7 +117,7 @@
         </div>
         
         {{-- Paginasi Flat --}}
-        @if(method_exists($tahun_akademiks, 'hasPages') && $tahun_akademiks->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($tahun_akademiks))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $tahun_akademiks->links() }}

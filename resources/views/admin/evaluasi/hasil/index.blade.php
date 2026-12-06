@@ -13,26 +13,10 @@
     {{-- Filter Sesi Flat --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.evaluasi-hasil.index') }}" method="GET">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-10">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Periode Evaluasi Akademik</label>
-                        <select name="sesi_id" id="sesi_id" class="form-select rounded-0 uppercase small fw-bold">
-                            <option value="">-- PILIH SESI EVALUASI --</option>
-                            @foreach ($sesiList as $s)
-                                <option value="{{ $s->id }}" {{ $sesiTerpilih && $sesiTerpilih->id == $s->id ? 'selected' : '' }}>
-                                    {{ strtoupper($s->nama_sesi) }} (TA: {{ $s->tahunAkademik->tahun ?? '-' }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2 d-grid">
-                        <button type="submit" class="btn btn-primary rounded-0 uppercase fw-bold small py-2 shadow-sm">
-                            Tampilkan
-                        </button>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari nama dosen atau NIDN" :hasil="$hasilEvaluasi" class="mb-0">
+                <x-filter.pilih name="sesi_id" label="Sesi evaluasi" :kosong="false" :bawaan="$sesiTerpilih?->id" class="col-12 col-md-5"
+                    :pilihan="$sesiList->mapWithKeys(fn ($s) => [$s->id => $s->nama_sesi . ' (TA ' . ($s->tahunAkademik->tahun ?? '-') . ')'])" />
+            </x-filter>
         </div>
     </div>
 
@@ -96,7 +80,7 @@
                     </table>
                 </div>
             </div>
-            @if($hasilEvaluasi->hasPages())
+            @if(\App\Support\DaftarCerdas::perluNavigasi($hasilEvaluasi))
                 <div class="card-footer bg-white border-top py-3 rounded-0">
                     <div class="d-flex justify-content-center">
                         {{ $hasilEvaluasi->links() }}

@@ -16,15 +16,13 @@ class DokumenPublikController extends Controller
     {
         $query = DokumenPublik::latest();
         
-        if ($request->filled('search')) {
-            $query->where('judul_dokumen', 'like', '%' . $request->input('search') . '%');
-        }
+        $query->cariCerdas($request->input('search'), ['judul_dokumen', 'kategori']);
 
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->input('kategori'));
         }
 
-        $dokumens = $query->paginate(10)->withQueryString();
+        $dokumens = $query->halaman(10);
         $kategoris = DokumenPublik::select('kategori')->distinct()->pluck('kategori');
 
         return view('admin.dokumen-publik.index', compact('dokumens', 'kategoris'));

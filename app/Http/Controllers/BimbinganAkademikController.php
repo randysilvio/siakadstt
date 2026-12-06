@@ -64,15 +64,9 @@ class BimbinganAkademikController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-        if ($request->filled('search')) {
-            $s = $request->search;
-            $query->where(function ($q) use ($s) {
-                $q->where('judul', 'like', "%{$s}%")
-                  ->orWhereHas('mahasiswa', fn($m) => $m->where('nama_lengkap', 'like', "%{$s}%")->orWhere('nim', 'like', "%{$s}%"));
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['judul', 'mahasiswa.nama_lengkap', 'mahasiswa.nim']);
 
-        $bimbingans = $query->paginate(12)->withQueryString();
+        $bimbingans = $query->halaman(12);
 
         return view('bimbingan.index', compact('bimbingans', 'dosens'));
     }

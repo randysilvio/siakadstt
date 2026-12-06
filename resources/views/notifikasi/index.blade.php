@@ -18,6 +18,9 @@
             @endif
         </div>
 
+        <x-filter placeholder="Cari isi notifikasi" :hasil="$notifikasinya">
+            <x-filter.pilih name="status" label="Status" :pilihan="['belum_dibaca' => 'Belum dibaca', 'dibaca' => 'Sudah dibaca']" />
+        </x-filter>
         <div class="card border-0 shadow-sm border-top border-dark border-4 mb-4 overflow-hidden">
             <div class="list-group list-group-flush">
                 @forelse($notifikasinya as $notif)

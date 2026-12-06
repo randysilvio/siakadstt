@@ -18,43 +18,11 @@
     {{-- Filter Bar Flat --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form method="GET" action="{{ route('admin.absensi.laporan.index') }}">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-4">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Pencarian Pegawai / Dosen</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" name="search" class="form-control rounded-0 font-monospace uppercase" value="{{ request('search') }}" placeholder="KETIK NAMA PEGAWAI...">
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Bulan</label>
-                        <select name="bulan" class="form-select rounded-0 uppercase small fw-bold">
-                            @for($i = 1; $i <= 12; $i++)
-                                <option value="{{ sprintf('%02d', $i) }}" {{ request('bulan', date('m')) == sprintf('%02d', $i) ? 'selected' : '' }}>
-                                    {{ strtoupper(\Carbon\Carbon::create()->month($i)->translatedFormat('F')) }}
-                                </option>
-                            @endfor
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Tahun</label>
-                        <select name="tahun" class="form-select rounded-0 font-monospace fw-bold">
-                            @for($i = date('Y'); $i >= date('Y')-3; $i--)
-                                <option value="{{ $i }}" {{ request('tahun', date('Y')) == $i ? 'selected' : '' }}>{{ $i }}</option>
-                            @endfor
-                        </select>
-                    </div>
-                    <div class="col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2 shadow-sm">
-                            Filter
-                        </button>
-                        <a href="{{ route('admin.absensi.laporan.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2 uppercase fw-bold small" title="Reset Filter">
-                            Reset
-                        </a>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari nama pegawai, email, atau status kehadiran" :hasil="$laporan" class="mb-0">
+                <x-filter.pilih name="bulan" label="Bulan" :kosong="false" :bawaan="date('m')"
+                    :pilihan="collect(range(1, 12))->mapWithKeys(fn ($i) => [sprintf('%02d', $i) => \Carbon\Carbon::create()->month($i)->translatedFormat('F')])" />
+                <x-filter.pilih name="tahun" label="Tahun" :kosong="false" :bawaan="date('Y')" :pilihan="range(date('Y'), date('Y') - 3)" />
+            </x-filter>
         </div>
     </div>
 
@@ -124,7 +92,7 @@
                 </table>
             </div>
         </div>
-        @if($laporan->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($laporan))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $laporan->links() }}

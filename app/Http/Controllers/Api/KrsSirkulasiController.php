@@ -100,7 +100,7 @@ class KrsSirkulasiController extends Controller
         $status = $mk->isEmpty() ? KrsPersetujuan::BELUM : $mahasiswa->statusKrsPada($periode->id);
         $persetujuan = $mahasiswa->persetujuanKrsPada($periode->id);
         $batas = $this->aturan->hitungBatasSks($mahasiswa);
-        $keadaan = CekPeriodeKrsMiddleware::keadaan($periode);
+        $keadaan = CekPeriodeKrsMiddleware::keadaan($periode, $mahasiswa);
         $gerbangBayar = CekStatusPembayaranMiddleware::alasanTertahan($mahasiswa);
         $edomBelum = $mahasiswa->status_evaluasi === 'belum_isi';
 
@@ -320,6 +320,10 @@ class KrsSirkulasiController extends Controller
         }
         if ($mahasiswa->krsDisetujuiPada($periode->id)) {
             return response()->json(['status' => 'error', 'message' => 'KRS sudah disetujui. Buka kembali persetujuan terlebih dahulu sebelum mengubah mata kuliah.'], 422);
+        }
+        // Mengubah KRS mahasiswa termasuk validasi: mengikuti masa validasi Periode KRS (Admin selalu bisa)
+        if (!$user->hasRole('admin') && ($tutup = \App\Services\KalenderPengendali::alasanDiluarPeriode('validasi_krs', $periode))) {
+            return response()->json(['status' => 'error', 'message' => $tutup], 422);
         }
 
         $mahasiswa->mataKuliahs()->wherePivot('tahun_akademik_id', $periode->id)->detach($mk);

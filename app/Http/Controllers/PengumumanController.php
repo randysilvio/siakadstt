@@ -28,9 +28,7 @@ class PengumumanController extends Controller
     {
         $query = Pengumuman::latest();
 
-        if ($request->filled('search')) {
-            $query->where('judul', 'like', '%' . $request->input('search') . '%');
-        }
+        $query->cariCerdas($request->input('search'), ['judul', 'konten']);
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->input('kategori'));
         }
@@ -38,7 +36,7 @@ class PengumumanController extends Controller
             $query->where('target_role', $request->input('target_role'));
         }
 
-        $pengumumans = $query->paginate(10)->withQueryString();
+        $pengumumans = $query->halaman(10);
         return view('pengumuman.index', compact('pengumumans'));
     }
 

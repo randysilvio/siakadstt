@@ -16,17 +16,9 @@ class KoleksiController extends Controller
     {
         $query = Koleksi::withCount('eksemplars')->latest();
 
-        if ($request->filled('search')) {
-            $s = $request->input('search');
-            $query->where(function ($q) use ($s) {
-                $q->where('judul', 'like', "%{$s}%")
-                  ->orWhere('pengarang', 'like', "%{$s}%")
-                  ->orWhere('isbn', 'like', "%{$s}%")
-                  ->orWhere('lokasi_rak', 'like', "%{$s}%");
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['judul', 'pengarang', 'isbn', 'lokasi_rak']);
 
-        $koleksis = $query->paginate(10)->withQueryString();
+        $koleksis = $query->halaman(10);
         return view('perpustakaan.koleksi.index', compact('koleksis'));
     }
 

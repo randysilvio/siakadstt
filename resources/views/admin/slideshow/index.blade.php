@@ -25,29 +25,9 @@
     {{-- Filter Bar Flat --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.slideshows.index') }}" method="GET" id="filterForm">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-6">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Pencarian Judul Slide</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" class="form-control rounded-0 font-monospace uppercase" placeholder="KETIK KATA KUNCI JUDUL..." name="search" value="{{ request('search') }}">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label text-dark small fw-bold uppercase mb-1">Status Publikasi</label>
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="status" onchange="document.getElementById('filterForm').submit()">
-                            <option value="" {{ request('status') == '' ? 'selected' : '' }}>-- SEMUA STATUS --</option>
-                            <option value="aktif" {{ request('status') == 'aktif' ? 'selected' : '' }}>TAMPIL (AKTIF)</option>
-                            <option value="tidak_aktif" {{ request('status') == 'tidak_aktif' ? 'selected' : '' }}>DISEMBUNYIKAN (NON-AKTIF)</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2 d-flex gap-1">
-                        <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2 shadow-sm">Cari</button>
-                        <a href="{{ route('admin.slideshows.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari judul slide" :hasil="$slides" class="mb-0">
+                <x-filter.pilih name="status" label="Status" :pilihan="['aktif' => 'Tampil (aktif)', 'tidak_aktif' => 'Disembunyikan']" />
+            </x-filter>
         </div>
     </div>
 
@@ -112,7 +92,7 @@
                 </table>
             </div>
         </div>
-        @if($slides->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($slides))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $slides->links() }}

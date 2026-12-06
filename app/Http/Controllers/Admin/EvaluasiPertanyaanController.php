@@ -8,9 +8,12 @@ use Illuminate\Http\Request;
 
 class EvaluasiPertanyaanController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $pertanyaan = EvaluasiPertanyaan::orderBy('urutan')->paginate(10);
+        $pertanyaan = EvaluasiPertanyaan::orderBy('urutan')
+            ->cariCerdas($request->input('search'), ['pertanyaan'])
+            ->when($request->filled('tipe'), fn ($q) => $q->where('tipe_jawaban', $request->input('tipe')))
+            ->halaman(10);
         return view('admin.evaluasi.pertanyaan.index', compact('pertanyaan'));
     }
 

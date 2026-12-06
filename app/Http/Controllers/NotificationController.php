@@ -62,7 +62,11 @@ class NotificationController extends Controller
             self::sanitizeNotificationRecord($item);
         }
 
-        $notifikasinya = $user->notifications()->paginate(15);
+        $notifikasinya = $user->notifications()
+            ->cariCerdas(request('search'), ['data'])
+            ->when(request('status') === 'belum_dibaca', fn ($q) => $q->whereNull('read_at'))
+            ->when(request('status') === 'dibaca', fn ($q) => $q->whereNotNull('read_at'))
+            ->halaman(15);
         return view('notifikasi.index', compact('notifikasinya'));
     }
 

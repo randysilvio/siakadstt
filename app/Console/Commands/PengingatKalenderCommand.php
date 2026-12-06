@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\KegiatanAkademik;
+use App\Models\Role;
 use App\Models\User;
 use App\Notifications\GeneralNotification;
 use App\Services\KalenderPengendali;
@@ -55,7 +56,57 @@ class PengingatKalenderCommand extends Command
                 $k->forceFill(['pengingat_terkirim' => array_values(array_unique(array_merge($sudah, [$kunci])))])->saveQuietly();
             });
 
+        $terkirim += $this->pengingatKrs($hari);
+
         $this->info("Pengingat kalender terkirim ke {$terkirim} penerima.");
         return self::SUCCESS;
+    }
+
+    /**
+     * Dua pengingat khusus Periode KRS (masing-masing sekali per acara):
+     *  - ke Admin, sejak H-3 sampai hari pembukaan: semester yang KRS-nya akan dibuka belum diaktifkan, padahal KRS hanya
+     *    terbuka untuk Tahun Akademik yang aktif;
+     *  - ke Dosen & Kaprodi, H-1 batas validasi & revisi KRS semester aktif.
+     */
+    private function pengingatKrs(Carbon $hari): int
+    {
+        $terkirim = 0;
+        KegiatanAkademik::with('tahunAkademik')->where('jenis', 'krs')
+            ->whereDate('tanggal_mulai', '<=', $hari->copy()->addDays(3)->toDateString())
+            ->whereDate('tanggal_selesai', '>=', $hari->copy()->subDays(90)->toDateString())
+            ->get()
+            ->each(function (KegiatanAkademik $k) use ($hari, &$terkirim) {
+                $ta = $k->tahunAkademik;
+                if (!$ta) {
+                    return;
+                }
+                $sudah = $k->pengingat_terkirim ?? [];
+                $kirim = function (string $kunci, array $peran, string $judul, string $pesan, string $url) use ($k, &$sudah, &$terkirim) {
+                    $penerima = User::pemegangPeran(Role::whereIn('name', $peran)->pluck('id')->map(fn ($id) => (int) $id)->all());
+                    if ($penerima->isNotEmpty()) {
+                        Notification::send($penerima, new GeneralNotification($judul, $pesan, $url, 'bi-alarm text-dark'));
+                        $terkirim += $penerima->count();
+                    }
+                    $sudah[] = $kunci;
+                    $k->forceFill(['pengingat_terkirim' => array_values(array_unique($sudah))])->saveQuietly();
+                };
+
+                $mulai = Carbon::parse($k->tanggal_mulai)->startOfDay();
+                $keMulai = (int) $hari->diffInDays($mulai, false);
+                if (!$ta->is_active && $keMulai >= 0 && $keMulai <= 3 && !in_array('ta_nonaktif', $sudah, true)) {
+                    $kirim('ta_nonaktif', ['admin'], 'Semester Belum Diaktifkan',
+                        'Periode KRS ' . $ta->nama_semester . ' dibuka ' . ($keMulai === 0 ? 'hari ini' : $mulai->translatedFormat('d F Y'))
+                        . ', tetapi semester itu belum diaktifkan. KRS hanya terbuka untuk Tahun Akademik yang aktif: aktifkan semester ini di menu Tahun Akademik saat KRS dibuka.',
+                        route('admin.tahun-akademik.index'));
+                }
+
+                $batas = KalenderPengendali::batasValidasi($k);
+                if ($ta->is_active && (int) $hari->diffInDays($batas, false) === 1 && !in_array('validasi1', $sudah, true)) {
+                    $kirim('validasi1', ['dosen', 'kaprodi'], 'Pengingat Validasi KRS',
+                        'Batas validasi & revisi KRS ' . $ta->nama_semester . ' besok (' . $batas->translatedFormat('d F Y') . ', 23.59 WIT). Selesaikan KRS yang masih menunggu persetujuan.',
+                        route('kalender.halaman'));
+                }
+            });
+        return $terkirim;
     }
 }

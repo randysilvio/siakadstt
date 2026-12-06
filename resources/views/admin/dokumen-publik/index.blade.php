@@ -30,37 +30,9 @@
     {{-- SMART FILTER BAR FLAT --}}
     <div class="card border-0 shadow-sm mb-4 rounded-0 bg-light">
         <div class="card-body p-3">
-            <form action="{{ route('admin.dokumen-publik.index') }}" method="GET" id="filterForm">
-                <div class="row g-2 align-items-end">
-                    {{-- Pencarian Teks --}}
-                    <div class="col-md-5">
-                        <label class="form-label text-muted small fw-bold mb-1 uppercase">Pencarian Judul Dokumen</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" class="form-control rounded-0 font-monospace" placeholder="Ketik kata kunci pencarian..." name="search" value="{{ request('search') }}">
-                        </div>
-                    </div>
-                    
-                    {{-- Filter Kategori --}}
-                    <div class="col-md-4">
-                        <label class="form-label text-muted small fw-bold mb-1 uppercase">Saring Berdasarkan Kategori</label>
-                        <select class="form-select rounded-0 uppercase small fw-bold" name="kategori" onchange="document.getElementById('filterForm').submit()">
-                            <option value="">-- SEMUA KATEGORI ARSIP --</option>
-                            @if(isset($kategoris) && $kategoris->isNotEmpty())
-                                @foreach($kategoris as $kat)
-                                    <option value="{{ $kat }}" {{ request('kategori') == $kat ? 'selected' : '' }}>{{ strtoupper($kat) }}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
-                    
-                    {{-- Tombol Aksi Filter --}}
-                    <div class="col-md-3 d-grid d-md-flex gap-2">
-                        <button type="submit" class="btn btn-dark rounded-0 px-3 w-100 uppercase fw-bold small">TERAPKAN</button>
-                        <a href="{{ route('admin.dokumen-publik.index') }}" class="btn btn-outline-dark rounded-0 px-3 w-100 uppercase fw-bold small">RESET</a>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari judul atau kategori dokumen" :hasil="$dokumens" class="mb-0">
+                <x-filter.pilih name="kategori" label="Kategori" :pilihan="($kategoris ?? collect())->filter()->values()" />
+            </x-filter>
         </div>
     </div>
 
@@ -136,7 +108,7 @@
             </div>
         </div>
         
-        @if($dokumens->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($dokumens))
             <div class="card-footer bg-light border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $dokumens->links() }}

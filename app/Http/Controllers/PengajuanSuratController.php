@@ -24,7 +24,7 @@ class PengajuanSuratController extends Controller
         $mahasiswa = $user->mahasiswa;
         $pengajuans = PengajuanSurat::where('mahasiswa_id', $mahasiswa->id)
             ->latest()
-            ->paginate(10);
+            ->halaman(10);
 
         return view('pengajuan_surat.mahasiswa_index', compact('mahasiswa', 'pengajuans'));
     }
@@ -63,15 +63,9 @@ class PengajuanSuratController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-        if ($request->filled('search')) {
-            $s = $request->search;
-            $query->whereHas('mahasiswa', function ($q) use ($s) {
-                $q->where('nama_lengkap', 'like', "%{$s}%")
-                  ->orWhere('nim', 'like', "%{$s}%");
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['mahasiswa.nama_lengkap', 'mahasiswa.nim', 'jenis_surat', 'keperluan']);
 
-        $pengajuans = $query->paginate(15)->withQueryString();
+        $pengajuans = $query->halaman(15);
 
         return view('pengajuan_surat.admin_index', compact('pengajuans'));
     }

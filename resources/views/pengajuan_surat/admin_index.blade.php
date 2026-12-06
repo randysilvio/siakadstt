@@ -18,27 +18,9 @@
 
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.surat-mandiri.index') }}" method="GET">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-5">
-                        <label class="form-label small fw-bold uppercase text-dark mb-1">Cari Nama / NIM</label>
-                        <input type="text" name="search" class="form-control rounded-0 font-monospace uppercase" value="{{ request('search') }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold uppercase text-dark mb-1">Status</label>
-                        <select name="status" class="form-select rounded-0 uppercase small fw-bold">
-                            <option value="">-- SEMUA STATUS --</option>
-                            <option value="Menunggu Verifikasi" {{ request('status') == 'Menunggu Verifikasi' ? 'selected' : '' }}>Menunggu Verifikasi</option>
-                            <option value="Disetujui" {{ request('status') == 'Disetujui' ? 'selected' : '' }}>Disetujui</option>
-                            <option value="Ditolak" {{ request('status') == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary rounded-0 flex-grow-1 uppercase fw-bold small py-2">Filter</button>
-                        <a href="{{ route('admin.surat-mandiri.index') }}" class="btn btn-outline-dark rounded-0 px-3 py-2 uppercase fw-bold small">Reset</a>
-                    </div>
-                </div>
-            </form>
+            <x-filter placeholder="Cari nama, NIM, jenis surat, atau keperluan" :hasil="$pengajuans" class="mb-0">
+                <x-filter.pilih name="status" label="Status" :pilihan="['Menunggu Verifikasi', 'Disetujui', 'Ditolak']" />
+            </x-filter>
         </div>
     </div>
 

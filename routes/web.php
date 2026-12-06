@@ -412,6 +412,14 @@ Route::middleware('auth')->group(function () {
         Route::resource('dosen', DosenController::class)->except(['show']);
         
         Route::resource('tahun-akademik', TahunAkademikController::class)->except(['show']);
+        // Impor kalender akademik (Excel / tempel tabel / poster): pratinjau dulu, simpan, bisa dibatalkan
+        Route::prefix('kalender/impor')->name('kalender.impor.')->controller(\App\Http\Controllers\Admin\KalenderImporController::class)->group(function () {
+            Route::get('/', 'form')->name('form');
+            Route::get('/template', 'template')->name('template');
+            Route::post('/pratinjau', 'pratinjau')->middleware('throttle:20,1')->name('pratinjau');
+            Route::post('/simpan', 'simpan')->name('simpan');
+            Route::post('/{impor}/batalkan', 'batalkan')->name('batalkan');
+        });
         Route::resource('kalender', KalenderController::class)->except(['show']);
         // Pengingat kelengkapan data (ikon "!" di atas chatbot) — periksa ulang tanpa menunggu cache 10 menit
         Route::post('/kelengkapan-data/segarkan', function () {

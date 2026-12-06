@@ -24,13 +24,7 @@ class MataKuliahController extends Controller
         // [UPDATE MINOR] Menambahkan eager loading teamDosens agar tidak N+1 Query
         $query = MataKuliah::with(['dosen.user', 'kurikulum', 'prasyarats', 'teamDosens'])->latest();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_mk', 'like', "%{$search}%")
-                  ->orWhere('kode_mk', 'like', "%{$search}%");
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['nama_mk', 'kode_mk', 'dosen.nama_lengkap']);
 
         if ($request->filled('semester')) {
             $query->where('semester', $request->input('semester'));
@@ -40,7 +34,7 @@ class MataKuliahController extends Controller
             $query->where('kurikulum_id', $request->input('kurikulum_id'));
         }
 
-        $mata_kuliahs = $query->paginate(10)->withQueryString();
+        $mata_kuliahs = $query->halaman(10);
         $kurikulums = Kurikulum::orderBy('tahun', 'desc')->get();
 
         return view('mata-kuliah.index', compact('mata_kuliahs', 'kurikulums'));

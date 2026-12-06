@@ -18,13 +18,7 @@ class UserController extends Controller
     {
         $query = User::with('roles')->latest();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
+        $query->cariCerdas($request->input('search'), ['name', 'email', 'mahasiswa.nim', 'dosen.nidn']);
 
         if ($request->filled('role_id')) {
             $roleId = $request->input('role_id');
@@ -33,7 +27,7 @@ class UserController extends Controller
             });
         }
 
-        $users = $query->paginate(15)->withQueryString();
+        $users = $query->halaman(15);
         $roles = Role::orderBy('display_name')->get();
 
         return view('admin.user.index', compact('users', 'roles'));

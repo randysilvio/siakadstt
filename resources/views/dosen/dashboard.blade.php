@@ -293,9 +293,8 @@
             <div class="card border-0 shadow-sm rounded-0 mb-4 border-top border-dark border-4">
                 <div class="card-header bg-white py-3 border-bottom rounded-0 d-flex justify-content-between align-items-center">
                     <h6 class="fw-bold mb-0 text-dark uppercase small">Arsip Surat Keputusan (SK)</h6>
-                    <form action="{{ route('dosen.dashboard') }}" method="GET" class="d-flex">
-                        <input type="text" name="search_surat" class="form-control form-control-sm rounded-0 border-end-0 font-monospace uppercase" placeholder="CARI SK..." value="{{ request('search_surat') }}">
-                        <button class="btn btn-sm btn-dark rounded-0" type="submit">Cari</button>
+                    <form action="{{ route('dosen.dashboard') }}" method="GET" class="d-flex" role="search" data-filter-bar>
+                        <input type="search" name="search_surat" class="form-control form-control-sm rounded-0" placeholder="Cari judul atau nomor SK" value="{{ request('search_surat') }}" autocomplete="off" aria-label="Cari SK" data-filter-cari>
                     </form>
                 </div>
                 <div class="card-body p-0">

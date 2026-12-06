@@ -127,14 +127,8 @@ class DosenDashboardController extends Controller
             ->latest()->take(5)->get();
 
         $query = $dosen->suratKeputusans()->where('status', 'Selesai');
-        if ($request->filled('search_surat')) {
-            $search = $request->search_surat;
-            $query->where(function ($q) use ($search) {
-                $q->where('judul', 'like', "%{$search}%")
-                  ->orWhere('nomor_surat', 'like', "%{$search}%");
-            });
-        }
-        $suratKeputusans = $query->latest()->paginate(5)->withQueryString();
+        $query->cariCerdas($request->input('search_surat'), ['judul', 'nomor_surat']);
+        $suratKeputusans = $query->latest()->halaman(5);
 
         return view('dosen.dashboard', compact(
             'dosen',

@@ -488,11 +488,12 @@
                         <h6 class="fw-bold text-dark uppercase small border-bottom pb-2 mb-3">A. Saklar Operasional KRS, Struktur Fakultas, & Istilah Pembimbing</h6>
                         <div class="row g-3 mb-4">
                             <div class="col-md-3">
-                                <label class="form-label small fw-bold uppercase text-dark">Status Periode Pengisian KRS</label>
+                                <label class="form-label small fw-bold uppercase text-dark">Saklar Darurat KRS</label>
                                 <select name="status_krs" class="form-select uppercase small fw-bold">
-                                    <option value="buka" {{ $c['status_krs'] == 'buka' ? 'selected' : '' }}>BUKA (MAHASISWA BISA ISI KRS)</option>
-                                    <option value="tutup" {{ $c['status_krs'] == 'tutup' ? 'selected' : '' }}>TUTUP (KUNCI PENGISIAN KRS)</option>
+                                    <option value="buka" {{ $c['status_krs'] == 'buka' ? 'selected' : '' }}>NORMAL (IKUTI JADWAL KALENDER)</option>
+                                    <option value="tutup" {{ $c['status_krs'] == 'tutup' ? 'selected' : '' }}>TUTUP DARURAT (KUNCI SEMUA PERUBAHAN KRS)</option>
                                 </select>
+                                <div class="form-text small">Tanggal buka–tutup KRS diatur di <a href="{{ route('admin.kalender.index') }}">Kalender Akademik</a>. "Normal" tidak membuka KRS di luar jadwal.</div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-bold uppercase text-dark">Mode Struktur Fakultas</label>

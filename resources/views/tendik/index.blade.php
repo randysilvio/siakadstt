@@ -30,22 +30,7 @@
     {{-- Bilah Pencarian Flat UI --}}
     <div class="card border-0 shadow-sm rounded-0 border-top border-dark border-4 mb-4 bg-light">
         <div class="card-body p-4">
-            <form action="{{ route('admin.tendik.index') }}" method="GET">
-                <div class="row g-2 justify-content-between">
-                    <div class="col-md-6">
-                        <div class="input-group rounded-0">
-                            <span class="input-group-text bg-white rounded-0"><i class="bi bi-search text-dark"></i></span>
-                            <input type="text" class="form-control rounded-0 font-monospace uppercase" name="search" placeholder="CARI NAMA LENGKAP / NIP / JABATAN..." value="{{ request('search') }}">
-                            <button class="btn btn-primary rounded-0 px-4 uppercase fw-bold small shadow-sm" type="submit">Cari Data</button>
-                        </div>
-                    </div>
-                    @if(request()->has('search') && request('search') != '')
-                        <div class="col-md-2 text-end">
-                            <a href="{{ route('admin.tendik.index') }}" class="btn btn-outline-dark rounded-0 w-100 uppercase fw-bold small py-2">Reset Pencarian</a>
-                        </div>
-                    @endif
-                </div>
-            </form>
+            <x-filter placeholder="Cari nama, NIP yayasan, unit kerja, atau email" :hasil="$tendiks" class="mb-0" />
         </div>
     </div>
 
@@ -129,7 +114,7 @@
         </div>
         
         {{-- Paginasi Flat --}}
-        @if(method_exists($tendiks, 'hasPages') && $tendiks->hasPages())
+        @if(\App\Support\DaftarCerdas::perluNavigasi($tendiks))
             <div class="card-footer bg-white border-top py-3 rounded-0">
                 <div class="d-flex justify-content-center">
                     {{ $tendiks->appends(request()->query())->links() }}

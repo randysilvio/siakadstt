@@ -21,11 +21,16 @@ class KalenderController extends Controller
     public function index(Request $request): View
     {
         $kegiatans = KegiatanAkademik::with(['roles', 'tahunAkademik', 'pmbPeriod'])
-            ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w->where('judul_kegiatan', 'like', '%' . $request->input('search') . '%')
-                ->orWhere('deskripsi', 'like', '%' . $request->input('search') . '%')))
+            ->cariCerdas($request->input('search'), ['judul_kegiatan', 'deskripsi'])
+            ->when($request->filled('jenis'), fn ($q) => $q->where('jenis', $request->input('jenis')))
+            ->when($request->filled('tahun_akademik_id'), fn ($q) => $q->where('tahun_akademik_id', $request->input('tahun_akademik_id')))
+            ->when($request->input('waktu') === 'berjalan', fn ($q) => $q->whereDate('tanggal_mulai', '<=', today())->whereDate('tanggal_selesai', '>=', today()))
+            ->when($request->input('waktu') === 'akan_datang', fn ($q) => $q->whereDate('tanggal_mulai', '>', today()))
+            ->when($request->input('waktu') === 'selesai', fn ($q) => $q->whereDate('tanggal_selesai', '<', today()))
             ->orderByDesc('tanggal_mulai')
-            ->paginate(10);
-        return view('kalender.index', compact('kegiatans'));
+            ->halaman(10);
+        $tahunAkademiks = TahunAkademik::orderByDesc('tahun')->orderByDesc('semester')->get(['id', 'tahun', 'semester']);
+        return view('kalender.index', compact('kegiatans', 'tahunAkademiks'));
     }
 
     private function pilihanKendali(): array
@@ -46,8 +51,18 @@ class KalenderController extends Controller
     {
         $kegiatan = KalenderPengendali::simpan($request->validate(KalenderPengendali::ATURAN));
 
-        return redirect()->route('admin.kalender.index')->with('success', 'Kegiatan akademik berhasil ditambahkan.'
+        return $this->kembaliKeDaftar($kegiatan, 'Kegiatan akademik berhasil ditambahkan.'
             . (KalenderPengendali::pengendali($kegiatan) ? ' Pengaturan sistem terkait sudah diperbarui otomatis.' : ''));
+    }
+
+    /** Kembali ke daftar, dengan peringatan bila urutan EDOM & input nilai semester itu kurang tepat. */
+    private function kembaliKeDaftar(KegiatanAkademik $kegiatan, string $pesan): RedirectResponse
+    {
+        $r = redirect()->route('admin.kalender.index')->with('success', $pesan);
+        if (in_array($kegiatan->jenis, ['edom', 'input_nilai'], true) && ($awas = KalenderPengendali::peringatanUrutan($kegiatan->tahun_akademik_id))) {
+            $r->with('warning', $awas);
+        }
+        return $r;
     }
 
     public function edit(KegiatanAkademik $kalender): View
@@ -59,16 +74,16 @@ class KalenderController extends Controller
 
     public function update(Request $request, KegiatanAkademik $kalender): RedirectResponse
     {
-        KalenderPengendali::simpan($request->validate(KalenderPengendali::ATURAN), $kalender);
+        $kalender = KalenderPengendali::simpan($request->validate(KalenderPengendali::ATURAN), $kalender);
 
-        return redirect()->route('admin.kalender.index')->with('success', 'Kegiatan akademik berhasil diperbarui.');
+        return $this->kembaliKeDaftar($kalender, 'Kegiatan akademik berhasil diperbarui.');
     }
 
     public function destroy(KegiatanAkademik $kalender): RedirectResponse
     {
         KalenderPengendali::hapus($kalender);
         return redirect()->route('admin.kalender.index')->with('success', 'Kegiatan akademik berhasil dihapus.'
-            . (KalenderPengendali::pengendali($kalender) ? ' Tanggal terakhir tetap tersimpan di pengaturan terkait dan kini bisa diubah manual.' : ''));
+            . (KalenderPengendali::pengendali($kalender) ? ' Tanggal terakhir tetap tersimpan di pengaturan terkait; fitur itu kini tidak dibatasi kalender sampai dijadwalkan kembali.' : ''));
     }
 
     private function tanggalAtau($nilai, Carbon $bawaan): string
@@ -111,7 +126,29 @@ class KalenderController extends Controller
         $events = $kegiatans->map(function ($kegiatan) {
             $kegiatan->end = Carbon::parse($kegiatan->end)->addDay()->toDateString();
             return $kegiatan;
-        });
+        })->values()->all();
+
+        // Masa validasi & revisi Periode KRS (setelah pengisian ditutup) tampil sebagai agenda tersendiri
+        KegiatanAkademik::where('jenis', 'krs')
+            ->whereDate('tanggal_selesai', '<', $akhir)
+            ->whereDate('tanggal_selesai', '>=', Carbon::parse($mulai)->subDays(120)->toDateString())
+            ->when(!$user->hasRole('admin'), fn ($q) => $q->whereHas('roles', fn ($r) => $r->whereIn('roles.id', $userRoleIds)))
+            ->get()
+            ->each(function (KegiatanAkademik $k) use (&$events, $mulai) {
+                $awal = Carbon::parse($k->tanggal_selesai)->addDay();
+                $batas = KalenderPengendali::batasValidasi($k);
+                if ($batas->lt($awal) || $batas->toDateString() < $mulai) {
+                    return;
+                }
+                $events[] = [
+                    'id' => 'validasi-' . $k->id,
+                    'title' => 'Validasi & revisi KRS',
+                    'start' => $awal->toDateString(),
+                    'end' => $batas->copy()->addDay()->toDateString(),
+                    'deskripsi' => 'Lanjutan ' . $k->judul_kegiatan . ': Dosen Wali / Kaprodi memvalidasi KRS dan mahasiswa yang KRS-nya ditolak merevisi, sampai '
+                        . $batas->translatedFormat('d F Y') . ', 23.59 WIT.',
+                ];
+            });
 
         return response()->json($events);
     }
