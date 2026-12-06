@@ -360,22 +360,17 @@
 
                         @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('administrasi_umum'))
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle {{ request()->is('admin/pengumuman*', 'admin/slideshows*', 'admin/dokumen-publik*') ? 'active' : '' }}" href="#" data-bs-toggle="dropdown">
+                                <a class="nav-link dropdown-toggle {{ request()->is('admin/pengumuman*', 'admin/slideshows*', 'admin/dokumen-publik*', 'admin/echo*') ? 'active' : '' }}" href="#" data-bs-toggle="dropdown">
                                     Website
                                 </a>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" href="{{ route('admin.pengumuman.index') }}">Berita & Pengumuman</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.slideshows.index') }}">Slideshow Beranda</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.dokumen-publik.index') }}">Dokumen Publik</a></li>
+                                    @if(Auth::user()->hasRole('admin'))
+                                        <li><a class="dropdown-item" href="{{ route('admin.echo.index') }}">Echo (Bingkai Foto)</a></li>
+                                    @endif
                                 </ul>
-                            </li>
-                        @endif
-
-                        @if(Auth::user()->hasRole('admin'))
-                            <li class="nav-item">
-                                <a class="nav-link d-flex align-items-center gap-1 {{ request()->is('admin/echo*') ? 'active' : '' }}" href="{{ route('admin.echo.index') }}" title="Echo — bingkai foto (twibbon) publik">
-                                    <i class="bi bi-soundwave"></i> Echo
-                                </a>
                             </li>
                         @endif
 
