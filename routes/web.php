@@ -61,6 +61,8 @@ use App\Http\Controllers\PengajuanSuratController;
 use App\Http\Controllers\VerifikasiDokumenController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController; 
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\EchoPublikController;
+use App\Http\Controllers\Admin\EchoController;
 
 // =========================================================================
 // RUTE PORTAL PUBLIK & ADMISI PMB
@@ -73,6 +75,16 @@ Route::get('/katalog-perpustakaan', [PublicController::class, 'katalogPerpustaka
 Route::get('/dokumen-publik', [PublicController::class, 'dokumenPublik'])->name('dokumen.publik');
 Route::get('/berita', [PublicController::class, 'semuaBerita'])->name('berita.index');
 Route::get('/direktori-dosen', [DosenProfileController::class, 'index'])->name('dosen.public.index');
+
+// Echo: bingkai foto (twibbon) publik. Hasil disimpan 24 jam untuk tautan berbagi lalu dihapus otomatis.
+Route::prefix('echo')->name('echo.')->group(function () {
+    Route::get('/', [EchoPublikController::class, 'index'])->name('index');
+    Route::get('/hasil/{kode}', [EchoPublikController::class, 'hasil'])->where('kode', '[A-Za-z0-9]{12}')->name('hasil');
+    Route::get('/hasil/{kode}/unduh', [EchoPublikController::class, 'unduh'])->where('kode', '[A-Za-z0-9]{12}')->name('unduh');
+    Route::delete('/hasil/{kode}', [EchoPublikController::class, 'hapus'])->where('kode', '[A-Za-z0-9]{12}')->name('hapus');
+    Route::get('/{slug}', [EchoPublikController::class, 'show'])->name('show');
+    Route::post('/{slug}', [EchoPublikController::class, 'store'])->middleware('throttle:echo')->name('store');
+});
 
 // Rute Verifikasi Keaslian Dokumen Resmi (QR-Code Publik)
 Route::get('/verifikasi-dokumen/{token}', [VerifikasiDokumenController::class, 'verify'])->name('verifikasi.dokumen');
@@ -360,6 +372,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/mata-kuliah/import/template', [MataKuliahController::class, 'downloadTemplate'])->name('mata-kuliah.import.template');
         
         Route::resource('tendik', TendikController::class)->except(['show']);
+
+        // Echo (twibbon): campaign bingkai
+        Route::patch('/echo/{echo}/toggle', [EchoController::class, 'toggle'])->name('echo.toggle');
+        Route::resource('echo', EchoController::class)->except(['show']);
 
         Route::prefix('absensi')->name('absensi.')->group(function () {
             Route::get('/laporan', [AbsensiController::class, 'laporanIndex'])->name('laporan.index');

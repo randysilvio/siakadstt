@@ -371,6 +371,14 @@
                             </li>
                         @endif
 
+                        @if(Auth::user()->hasRole('admin'))
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center gap-1 {{ request()->is('admin/echo*') ? 'active' : '' }}" href="{{ route('admin.echo.index') }}" title="Echo — bingkai foto (twibbon) publik">
+                                    <i class="bi bi-soundwave"></i> Echo
+                                </a>
+                            </li>
+                        @endif
+
                         @if(Auth::user()->hasRole('admin') || Auth::user()->hasRole('penjaminan_mutu'))
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle {{ request()->is('admin/evaluasi*', 'admin/tracer-study*', 'admin/pengaturan*', 'admin/feeder*') ? 'active' : '' }}" href="#" data-bs-toggle="dropdown">

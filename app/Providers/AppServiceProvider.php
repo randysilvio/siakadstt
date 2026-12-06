@@ -45,6 +45,15 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by(optional($request->user())->id ?: $request->ip());
         });
 
+        // Echo (twibbon publik): batasi unggahan hasil per IP agar penyimpanan tidak disalahgunakan
+        RateLimiter::for('echo', function (Request $request) {
+            $tolak = fn () => response()->json(['pesan' => 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi, atau pakai tombol "Unduh saja".'], 429);
+            return [
+                Limit::perMinute(6)->by('echo-m|' . $request->ip())->response($tolak),
+                Limit::perHour(30)->by('echo-j|' . $request->ip())->response($tolak),
+            ];
+        });
+
         // Berbagi hitungan user online secara real-time ke semua file Blade
         View::composer('*', function ($view) {
             $onlineUsers = Cache::get('siakad-online-users-list', []);

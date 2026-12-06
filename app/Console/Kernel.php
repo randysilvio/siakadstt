@@ -30,6 +30,9 @@ class Kernel extends ConsoleKernel
         // Pengingat kelengkapan data ke bidang terkait — seminggu sekali (Senin pagi)
         $schedule->command('siakad:pengingat-kelengkapan')->weeklyOn(1, '07:30');
 
+        // Echo (twibbon): foto hasil pengunjung dihapus setelah 24 jam
+        $schedule->command('siakad:bersihkan-echo')->hourly()->withoutOverlapping();
+
         // Log aktivitas disimpan 1 tahun
         $schedule->call(fn () => \App\Models\LogAktivitas::where('created_at', '<', now()->subYear())->delete())->weekly();
     }

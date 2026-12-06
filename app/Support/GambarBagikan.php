@@ -85,7 +85,7 @@ class GambarBagikan
         }
     }
 
-    private static function jpeg($gambar): string
+    public static function jpeg($gambar): string
     {
         imageinterlace($gambar, true); // progresif: tampil lebih cepat di koneksi lambat
         foreach ([84, 76, 68, 60, 50] as $mutu) {
@@ -99,7 +99,7 @@ class GambarBagikan
         return $isi;
     }
 
-    private static function muat(string $berkas)
+    public static function muat(string $berkas)
     {
         if (!is_file($berkas) || filesize($berkas) > 20 * 1024 * 1024) {
             return null;
@@ -168,11 +168,7 @@ class GambarBagikan
         $tebal = resource_path('fonts/Poppins-Bold.ttf');
         $sedang = resource_path('fonts/Poppins-Medium.ttf');
         $nama = (string) Pengaturan::get('nama_kampus', 'Sekolah Tinggi Theologia GPI Papua');
-        $domain = request()->getHost();
-        if (in_array($domain, ['', 'localhost', '127.0.0.1'], true)) {
-            $domain = parse_url((string) config('app.url'), PHP_URL_HOST) ?: $domain;
-        }
-        $domain = preg_replace('/^www\./', '', $domain);
+        $domain = self::domain();
 
         if ($judul && $teks) {
             if ($logo) {
@@ -216,8 +212,18 @@ class GambarBagikan
         return $g;
     }
 
+    /** Domain situs untuk ditulis di kartu (tanpa www). */
+    public static function domain(): string
+    {
+        $domain = request()->getHost();
+        if (in_array($domain, ['', 'localhost', '127.0.0.1'], true)) {
+            $domain = parse_url((string) config('app.url'), PHP_URL_HOST) ?: $domain;
+        }
+        return (string) preg_replace('/^www\./', '', $domain);
+    }
+
     /** Pilih ukuran huruf terbesar yang muat; potong dengan "…" bila tetap terlalu panjang. */
-    private static function bungkus(string $teks, string $font, int $lebar, array $ukuran, int $maksBaris): array
+    public static function bungkus(string $teks, string $font, int $lebar, array $ukuran, int $maksBaris): array
     {
         $kata = preg_split('/\s+/u', trim(strip_tags($teks))) ?: [''];
         foreach ($ukuran as $i => $u) {
@@ -245,7 +251,7 @@ class GambarBagikan
         return [end($ukuran), [$teks]];
     }
 
-    private static function tempel($g, $logo, int $x, int $y, int $ukuran): void
+    public static function tempel($g, $logo, int $x, int $y, int $ukuran): void
     {
         [$w, $h] = [imagesx($logo), imagesy($logo)];
         $s = $ukuran / max($w, $h);
@@ -253,7 +259,7 @@ class GambarBagikan
         imagecopyresampled($g, $logo, $x + (int) (($ukuran - $w * $s) / 2), $y + (int) (($ukuran - $h * $s) / 2), 0, 0, (int) ($w * $s), (int) ($h * $s), $w, $h);
     }
 
-    private static function warna($g, string $hex)
+    public static function warna($g, string $hex)
     {
         $hex = ltrim($hex, '#');
         if (strlen($hex) === 3) {
@@ -264,7 +270,7 @@ class GambarBagikan
     }
 
     /** Kartu dibuat ulang bila logo / nama / warna tema kampus berubah. */
-    private static function sidikMerek(): string
+    public static function sidikMerek(): string
     {
         $logo = Pengaturan::logoPhysicalPath();
         return md5(implode('|', [Pengaturan::get('nama_kampus'), Pengaturan::get('singkatan_kampus'), json_encode(Pengaturan::themeColors()), $logo, @filemtime($logo)]));

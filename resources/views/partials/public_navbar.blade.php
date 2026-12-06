@@ -9,6 +9,8 @@
     $pubProdis   = \App\Models\ProgramStudi::orderBy('nama_prodi')->get();
     $singkatanPt = $pubCfg['singkatan_kampus'] ?? 'STT GPI PAPUA';
     $namaPt      = $pubCfg['nama_kampus'] ?? 'Sekolah Tinggi Teologi GPI Papua';
+    $adaEcho     = \App\Models\EchoCampaign::adaYangTayang();
+    $diEcho      = request()->routeIs('echo.*');
 @endphp
 
 <style>
@@ -128,6 +130,9 @@
         </div>
 
         <div class="flex items-center space-x-4 ml-auto font-semibold uppercase text-[10px] tracking-wider">
+            @if($adaEcho)
+                <span class="hidden lg:inline-flex xl:hidden normal-case tracking-normal">@include('partials._echo_logo', ['href' => route('echo.index'), 'ukuran' => 'sm', 'aktif' => $diEcho, 'kelas' => 'echo-bilah'])</span>
+            @endif
             <a href="{{ route('publik.perpustakaan') }}" class="text-white/85 hover:text-white transition">Katalog Perpustakaan</a>
             <a href="{{ route('publik.riset') }}" class="text-white/85 hover:text-white transition hidden sm:inline">Penelitian & PkM</a>
             <a href="{{ route('dokumen.publik') }}" class="text-white/85 hover:text-white transition">Dokumen</a>
@@ -153,7 +158,7 @@
             </div>
         </a>
 
-        <div class="hidden lg:flex items-center space-x-6">
+        <div class="hidden lg:flex items-center {{ $adaEcho ? 'space-x-6 xl:space-x-5 2xl:space-x-6' : 'space-x-6' }}">
             <div class="relative group">
                 <button type="button" class="text-xs uppercase tracking-wider {{ request()->routeIs('publik.profil') || request()->routeIs('dosen.public.*') ? 'font-extrabold text-pub-primary' : 'font-semibold text-slate-600 group-hover:text-slate-950' }} flex items-center gap-1 py-2">
                     Tentang Kampus <i class="fa-solid fa-chevron-down text-[9px] opacity-60 transition-transform duration-200 group-hover:rotate-180"></i>
@@ -194,6 +199,9 @@
         </div>
 
         <div class="hidden lg:flex items-center space-x-2.5">
+            @if($adaEcho)
+                <span class="hidden xl:inline-flex pr-1">@include('partials._echo_logo', ['href' => route('echo.index'), 'ukuran' => 'sm', 'aktif' => $diEcho, 'kelas' => 'echo-nav'])</span>
+            @endif
             @auth
                 <a href="{{ route('dashboard') }}" class="bg-pub-primary text-white font-bold px-4 py-2 pub-radius text-xs uppercase tracking-wider transition shadow-2xs hover:opacity-95">
                     Dashboard SIAKAD
@@ -215,6 +223,15 @@
         </div>
     </nav>
 
+    @if($adaEcho && !$diEcho)
+        {{-- HP & tablet: strip Echo di bawah header agar identitas kampus tetap utuh --}}
+        <a href="{{ route('echo.index') }}" class="lg:hidden flex items-center gap-3 px-4 py-2 text-white border-t border-white/10" style="background: linear-gradient(90deg, var(--pub-primary), var(--pub-accent));">
+            @include('partials._echo_logo', ['ukuran' => 'sm', 'kelas' => 'echo-bilah'])
+            <span class="text-xs font-semibold text-white/90 truncate flex-1">Pasang bingkai foto & bagikan</span>
+            <i class="fa-solid fa-arrow-right text-[11px] text-amber-300"></i>
+        </a>
+    @endif
+
     <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-6 py-4 space-y-2 shadow-lg">
         <a href="{{ route('publik.profil') }}" class="block py-1.5 text-xs font-bold uppercase text-slate-800 border-b border-slate-100">Profil & Struktur Organisasi</a>
         @foreach($pubProdis as $pr)
@@ -225,6 +242,9 @@
         <a href="{{ route('publik.perpustakaan') }}" class="block py-1.5 text-xs font-bold uppercase text-slate-800 border-b border-slate-100">Katalog Perpustakaan</a>
         <a href="{{ route('berita.index') }}" class="block py-1.5 text-xs font-bold uppercase text-slate-800 border-b border-slate-100">Berita & Pengumuman</a>
         <a href="{{ route('dokumen.publik') }}" class="block py-1.5 text-xs font-bold uppercase text-slate-800 border-b border-slate-100">Dokumen Publik</a>
+        @if($adaEcho)
+            <a href="{{ route('echo.index') }}" class="flex items-center justify-between py-1.5 text-xs font-bold uppercase text-slate-800 border-b border-slate-100">Echo · Bingkai Foto <i class="fa-solid fa-wave-square text-amber-500"></i></a>
+        @endif
         <div class="pt-2 flex flex-col gap-2">
             <a href="{{ route('pmb.register') }}" class="block text-center border border-slate-300 text-slate-800 font-bold py-2 pub-radius text-xs uppercase">Pendaftaran PMB</a>
             @auth
