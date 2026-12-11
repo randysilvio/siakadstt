@@ -111,6 +111,46 @@ class CetakController extends Controller
             return redirect()->route('krs.index')->with('error', 'KRS final hanya dapat dicetak setelah disetujui oleh Dosen Wali / Kaprodi. Status KRS Anda saat ini: ' . strtoupper($mahasiswa->statusKrsPada($tahunAkademik->id)) . '.');
         }
 
+        return $this->pdfKrs($mahasiswa, $tahunAkademik)
+            ->download('KRS_' . $mahasiswa->nim . '_' . str_replace('/', '-', $tahunAkademik->tahun) . '.pdf');
+    }
+
+    /**
+     * Admin/BAAK mencetak KRS final mahasiswa mana pun untuk tahun akademik tertentu (bawaan: yang aktif).
+     * Aturan sama dengan cetakan mahasiswa: hanya KRS yang sudah disetujui Dosen Wali / Kaprodi.
+     * Hanya membaca data KRS; tidak mengubah KRS, nilai, maupun status mahasiswa.
+     */
+    public function cetakKrsAdmin(Request $request, Mahasiswa $mahasiswa)
+    {
+        $request->validate(['tahun_akademik_id' => 'nullable|integer|exists:tahun_akademiks,id']);
+
+        $tahunAkademik = $request->filled('tahun_akademik_id')
+            ? TahunAkademik::findOrFail($request->integer('tahun_akademik_id'))
+            : TahunAkademik::where('is_active', true)->first();
+
+        if (!$tahunAkademik) {
+            return redirect()->route('admin.mahasiswa.index')->with('error', 'Tidak ada Tahun Akademik yang aktif saat ini.');
+        }
+
+        $kembali = fn (string $pesan) => redirect()->route('admin.mahasiswa.index', ['search' => $mahasiswa->nim])->with('error', $pesan);
+
+        if (!$mahasiswa->krsDisetujuiPada($tahunAkademik->id)) {
+            return $kembali('KRS ' . $mahasiswa->nama_lengkap . ' (' . $tahunAkademik->nama_semester . ') belum dapat dicetak: status KRS ' . strtoupper($mahasiswa->statusKrsPada($tahunAkademik->id)) . '. KRS final hanya dapat dicetak setelah disetujui Dosen Wali / Kaprodi.');
+        }
+
+        if (!$mahasiswa->mataKuliahs()->wherePivot('tahun_akademik_id', $tahunAkademik->id)->exists()) {
+            return $kembali('KRS ' . $mahasiswa->nama_lengkap . ' pada ' . $tahunAkademik->nama_semester . ' tidak berisi mata kuliah.');
+        }
+
+        $mahasiswa->load('dosenWali.user', 'programStudi.kaprodi.user');
+
+        return $this->pdfKrs($mahasiswa, $tahunAkademik)
+            ->stream('KRS_' . $mahasiswa->nim . '_' . str_replace('/', '-', $tahunAkademik->tahun) . '_' . strtoupper($tahunAkademik->semester) . '.pdf');
+    }
+
+    /** PDF KRS final + pencatatan di registri dokumen terbit (kode verifikasi terikat isi). */
+    private function pdfKrs(Mahasiswa $mahasiswa, TahunAkademik $tahunAkademik)
+    {
         $krs = $mahasiswa->mataKuliahs()
             ->wherePivot('tahun_akademik_id', $tahunAkademik->id)
             ->get();
@@ -123,8 +163,7 @@ class CetakController extends Controller
             'mata_kuliah' => $krs->map(fn ($mk) => [$mk->kode_mk, $mk->nama_mk, (string) $mk->sks, (string) ($mk->pivot->nama_kelas ?? 'A')])->values()->all(),
         ])->kode;
 
-        $pdf = Pdf::loadView('krs.pdf', compact('mahasiswa', 'krs', 'rektor', 'tahunAkademik', 'tokenDokumen'));
-        return $pdf->download('KRS_' . $mahasiswa->nim . '_' . str_replace('/', '-', $tahunAkademik->tahun) . '.pdf');
+        return Pdf::loadView('krs.pdf', compact('mahasiswa', 'krs', 'rektor', 'tahunAkademik', 'tokenDokumen'));
     }
 
     public function cetakJadwal()

@@ -360,6 +360,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/mahasiswa/cetak-aktif', [MahasiswaController::class, 'cetakAktif'])->name('mahasiswa.cetak-aktif');
         Route::get('/mahasiswa/{mahasiswa}/cetak-surat-aktif', [MahasiswaController::class, 'cetakSuratAktif'])->name('mahasiswa.cetak-surat-aktif');
+        Route::get('/mahasiswa/riwayat-surat-aktif', [MahasiswaController::class, 'riwayatSuratAktif'])->name('mahasiswa.riwayat-surat-aktif');
+        Route::get('/mahasiswa/{mahasiswa}/cetak-krs', [CetakController::class, 'cetakKrsAdmin'])->name('mahasiswa.cetak-krs');
 
         Route::get('/mahasiswa/import/template', [MahasiswaController::class, 'downloadImportTemplate'])->name('mahasiswa.import.template');
         Route::get('/mahasiswa/export', [MahasiswaController::class, 'export'])->name('mahasiswa.export');

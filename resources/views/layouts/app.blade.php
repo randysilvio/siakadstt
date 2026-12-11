@@ -414,6 +414,9 @@
                                     <li><a class="dropdown-item" href="{{ route('administrasi.surat-keputusan.index') }}">Arsip SK</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.surat-mandiri.index') }}">Permohonan Surat</a></li>
+                                    @if(Auth::user()->hasRole('admin'))
+                                        <li><a class="dropdown-item" href="{{ route('admin.mahasiswa.riwayat-surat-aktif') }}">Riwayat Surat Aktif Kuliah</a></li>
+                                    @endif
                                 </ul>
                             </li>
                         @endif

@@ -43,7 +43,10 @@ class MahasiswaController extends Controller
         $program_studis = ProgramStudi::orderBy('nama_prodi')->get();
         $angkatans = Mahasiswa::select('tahun_masuk')->distinct()->orderBy('tahun_masuk', 'desc')->pluck('tahun_masuk');
 
-        return view('mahasiswa.index', compact('mahasiswas', 'program_studis', 'angkatans'));
+        $tahunAkademiks = \App\Models\TahunAkademik::orderByDesc('is_active')->orderByDesc('tahun')->orderByDesc('semester')->get();
+        $nomorSuratBerikutnya = \App\Models\DokumenTerbit::nomorSuratAktifBerikutnya();
+
+        return view('mahasiswa.index', compact('mahasiswas', 'program_studis', 'angkatans', 'tahunAkademiks', 'nomorSuratBerikutnya'));
     }
 
     public function create(): View
@@ -285,8 +288,24 @@ class MahasiswaController extends Controller
             return redirect()->back()->with('error', 'Mahasiswa tersebut tidak berstatus aktif, surat tidak dapat dicetak.');
         }
 
-        $nomorSurat = $request->input('nomor_surat', '........');
-        $keperluan = $request->input('keperluan', '........................................................................................................');
+        $kembali = fn (string $pesan) => redirect()->route('admin.mahasiswa.index', ['search' => $mahasiswa->nim])->with('error', $pesan);
+
+        $nomorSurat = trim((string) $request->input('nomor_surat'));
+        $keperluan = trim(strip_tags((string) $request->input('keperluan')));
+
+        if ($nomorSurat === '' || $keperluan === '') {
+            return $kembali('Nomor indeks surat dan keperluan wajib diisi.');
+        }
+        if (mb_strlen($nomorSurat) > 30 || !preg_match('/^[A-Za-z0-9.\-]+$/', $nomorSurat)) {
+            return $kembali('Nomor indeks surat hanya boleh berisi huruf, angka, titik, atau tanda hubung (maks. 30 karakter), mis. 015.');
+        }
+        $keperluan = mb_substr($keperluan, 0, 500);
+
+        // Satu nomor indeks hanya untuk satu mahasiswa per tahun (mahasiswa yang sama boleh cetak ulang)
+        if ($pemakai = \App\Models\DokumenTerbit::pemakaiNomorSuratAktif($nomorSurat, $mahasiswa->id)) {
+            $pemilik = optional($pemakai->mahasiswa)->nama_lengkap ?? 'mahasiswa lain';
+            return $kembali("Nomor surat {$nomorSurat} tahun ini sudah dipakai untuk {$pemilik} (" . $pemakai->created_at->format('d/m/Y') . '). Gunakan nomor berikutnya: ' . \App\Models\DokumenTerbit::nomorSuratAktifBerikutnya() . '.');
+        }
 
         $tokenDokumen = \App\Models\DokumenTerbit::terbitkan('SURATAKTIF', $mahasiswa, [
             'nomor_surat' => (string) $nomorSurat,
@@ -299,5 +318,28 @@ class MahasiswaController extends Controller
                ->setPaper('a4', 'portrait');
         
         return $pdf->stream('Surat_Keterangan_Aktif_' . $mahasiswa->nim . '.pdf');
+    }
+
+    /** Arsip Surat Keterangan Aktif Kuliah yang sudah dicetak (dari registri dokumen terbit) — hanya baca. */
+    public function riwayatSuratAktif(Request $request): View
+    {
+        $tahunTersedia = \App\Models\DokumenTerbit::where('jenis', 'SURATAKTIF')
+            ->pluck('created_at')->map(fn ($t) => (int) $t->format('Y'))
+            ->push((int) now()->format('Y'))->unique()->sortDesc()->values();
+
+        $tahun = (int) $request->input('tahun', now()->format('Y'));
+
+        $query = \App\Models\DokumenTerbit::with(['mahasiswa.programStudi', 'penerbit'])
+            ->where('jenis', 'SURATAKTIF')
+            ->whereYear('created_at', $tahun)
+            ->latest();
+
+        $query->cariCerdas($request->input('search'), ['kode', 'ringkasan', 'mahasiswa.nama_lengkap', 'mahasiswa.nim']);
+
+        $surats = $query->halaman(25);
+        $nomorBerikutnya = \App\Models\DokumenTerbit::nomorSuratAktifBerikutnya($tahun);
+        $singkatanPt = strtoupper(str_replace(' ', '-', \App\Models\Pengaturan::get('singkatan_kampus', 'STT GPI PAPUA')));
+
+        return view('mahasiswa.riwayat_surat_aktif', compact('surats', 'tahun', 'tahunTersedia', 'nomorBerikutnya', 'singkatanPt'));
     }
 }

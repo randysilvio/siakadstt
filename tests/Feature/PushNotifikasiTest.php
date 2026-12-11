@@ -7,12 +7,26 @@ use App\Services\Push\AntrianPush;
 use App\Services\Push\PushFcm;
 use Illuminate\Support\Facades\Http;
 
+// Tes tidak boleh memakai kunci service account asli yang mungkin terpasang di komputer/server ini.
+beforeEach(function () {
+    config(['services.fcm.credentials' => storage_path('framework/testing/fcm-tidak-ada.json')]);
+    app()->forgetInstance(PushFcm::class);
+    app()->forgetInstance(AntrianPush::class);
+});
+
 afterEach(fn () => array_map('unlink', glob(storage_path('framework/testing/fcm-*.json')) ?: []));
 
 function kunciFcmPalsu(): string
 {
-    $kunci = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-    openssl_pkey_export($kunci, $pem);
+    $opsi = ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA];
+    $kunci = openssl_pkey_new($opsi);
+    // PHP di Windows (XAMPP) sering tidak menemukan openssl.cnf bila OPENSSL_CONF tidak diatur
+    $cnf = dirname(PHP_BINARY) . '/extras/ssl/openssl.cnf';
+    if ($kunci === false && is_file($cnf)) {
+        $opsi['config'] = $cnf;
+        $kunci = openssl_pkey_new($opsi);
+    }
+    openssl_pkey_export($kunci, $pem, null, isset($opsi['config']) ? ['config' => $opsi['config']] : []);
     $jalur = storage_path('framework/testing/fcm-' . uniqid() . '.json');
     @mkdir(dirname($jalur), 0777, true);
     file_put_contents($jalur, json_encode([

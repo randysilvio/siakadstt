@@ -13,6 +13,9 @@
             <span class="text-muted small uppercase">Rekapitulasi & Master Data Mahasiswa Aktif</span>
         </div>
         <div>
+            <a href="{{ route('admin.mahasiswa.riwayat-surat-aktif') }}" class="btn btn-sm btn-outline-success rounded-0 px-3 uppercase fw-bold small me-2">
+                <i class="bi bi-journal-text me-1"></i> Riwayat Surat Aktif
+            </a>
             <a href="{{ route('admin.mahasiswa.create') }}" class="btn btn-sm btn-primary rounded-0 px-4 uppercase fw-bold small me-2">
                 <i class="bi bi-plus-lg me-1"></i> Tambah Baru
             </a>
@@ -117,6 +120,13 @@
                                             </button>
                                         @endif
 
+                                        <button type="button" class="btn btn-sm btn-outline-primary rounded-0 py-1 px-2" title="Cetak KRS"
+                                                data-bs-toggle="modal" data-bs-target="#cetakKrsModal"
+                                                data-url="{{ route('admin.mahasiswa.cetak-krs', $mahasiswa->id) }}"
+                                                data-nama="{{ $mahasiswa->nim }} — {{ $mahasiswa->nama_lengkap }}">
+                                            <i class="bi bi-file-earmark-text"></i>
+                                        </button>
+
                                         <a href="{{ route('admin.mahasiswa.edit', $mahasiswa->id) }}" class="btn btn-sm btn-outline-dark rounded-0 py-1 px-2" title="Edit">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
@@ -193,8 +203,12 @@
                                 <div class="mb-3">
                                     <label class="form-label uppercase fw-bold small text-dark">Nomor Indeks Surat</label>
                                     <div class="input-group">
-                                        <input type="text" class="form-control rounded-0 font-monospace" name="nomor_surat" placeholder="Cth: 015" required>
+                                        <input type="text" class="form-control rounded-0 font-monospace" name="nomor_surat" value="{{ $nomorSuratBerikutnya }}" placeholder="Cth: 015" maxlength="30" required>
                                         <span class="input-group-text rounded-0 bg-light small fw-bold font-monospace">/STT-GPI/AK/{{ \Carbon\Carbon::now()->format('Y') }}</span>
+                                    </div>
+                                    <div class="form-text small">
+                                        Terisi otomatis dengan nomor berikutnya. Nomor yang sudah dipakai mahasiswa lain tahun ini akan ditolak.
+                                        <a href="{{ route('admin.mahasiswa.riwayat-surat-aktif') }}" target="_blank">Lihat nomor yang sudah keluar</a>.
                                     </div>
                                 </div>
                                 <div class="mb-3">
@@ -215,5 +229,45 @@
         @endif
     @endforeach
 
+    {{-- Modal Cetak KRS (satu modal untuk semua baris; aksi form diisi dari tombol) --}}
+    <div class="modal fade" id="cetakKrsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog rounded-0">
+            <div class="modal-content rounded-0 border-dark border-2">
+                <div class="modal-header bg-dark text-white rounded-0">
+                    <h6 class="modal-title uppercase fw-bold small">Cetak KRS — <span data-krs-nama></span></h6>
+                    <button type="button" class="btn-close btn-close-white rounded-0" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="GET" target="_blank" data-krs-form>
+                    <div class="modal-body p-4">
+                        <label class="form-label uppercase fw-bold small text-dark">Tahun Akademik</label>
+                        <select name="tahun_akademik_id" class="form-select rounded-0" required>
+                            @foreach ($tahunAkademiks as $ta)
+                                <option value="{{ $ta->id }}" @selected($ta->is_active)>{{ $ta->nama_semester }}{{ $ta->is_active ? ' (aktif)' : '' }}</option>
+                            @endforeach
+                        </select>
+                        <div class="form-text small">Hanya KRS yang sudah disetujui Dosen Wali / Kaprodi yang dapat dicetak.</div>
+                    </div>
+                    <div class="modal-footer bg-light rounded-0">
+                        <button type="button" class="btn btn-sm btn-outline-dark rounded-0 px-4 uppercase fw-bold small" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-sm btn-primary rounded-0 px-4 uppercase fw-bold small shadow-sm">
+                            <i class="bi bi-printer me-1"></i> Cetak KRS
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.getElementById('cetakKrsModal')?.addEventListener('show.bs.modal', function (e) {
+        const tombol = e.relatedTarget;
+        if (!tombol) return;
+        this.querySelector('[data-krs-form]').action = tombol.dataset.url;
+        this.querySelector('[data-krs-nama]').textContent = tombol.dataset.nama;
+    });
+</script>
+@endpush
